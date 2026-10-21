@@ -49,5 +49,5 @@ risk_summary: 已确认停机与恢复口径、Compose 最低版本及接管原�
 - [路线图与技术栈](../technical/roadmap.md)
 - [详细验收清单](../milestones.md#m0方案与设备基线冻结)
 - [设备与支持范围基线（候选环境及已确认决策）](../technical/Device-Support-Baseline.md)
-- [M0 证据索引](../technical/M0-Evidence-Index.md)
+- [M0 证据索引](../evidence/M0-Evidence-Index.md)
 - [下一里程碑：本地升级闭环](Milestone-1-Local-Upgrade.md)

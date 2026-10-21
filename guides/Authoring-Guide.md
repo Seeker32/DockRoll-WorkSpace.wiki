@@ -25,11 +25,12 @@ Git is the source of truth. The portal only reads Markdown declared in `.project
 | Milestone | `milestones/Milestone-N-Name.md` | `templates/Milestone-Template.md` |
 | Story | `stories/Story-Name.md` | `templates/Story-Template.md` |
 | Technical document | `technical/Name.md` | `templates/Technical-Document-Template.md` |
+| Evidence record | `evidence/Name.md` | `templates/Technical-Document-Template.md` |
 | Guide | `guides/Name.md` | `templates/Technical-Document-Template.md` |
 | ADR | `adr/ADR-N-Name.md` | `templates/Technical-Document-Template.md` |
 | Overview | `Name.md` at the wiki root | `templates/Technical-Document-Template.md` |
 
-`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents.
+`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents. Evidence records collected for acceptance live in `evidence/` and keep `type: technical`.
 
 ## Shared frontmatter
 
