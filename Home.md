@@ -3,18 +3,25 @@ schema_version: 1
 id: ota-home
 type: overview
 title: OTA
-summary: Home page of the OTA workspace portal.
+summary: 边缘 Linux OTA 项目的入口：路线图、里程碑与当前 Sprint。
 status: active
-lang: en-US
+lang: zh-CN
 owners: [Team]
 tags: [ota]
-updated_at: 2026-09-12
+updated_at: 2026-10-18
 order: 1
 area: project
 ---
 
-# OTA
+# 边缘端 OTA
 
-Replace this page and add Sprint and Milestone documents using the schema v1 templates in `templates/`.
+使用 Go 为边缘 Linux 主机提供 Docker 单容器、Compose 应用栈和配置文件的 OTA 升级能力。
 
-Read the [Authoring Guide](Authoring-Guide.md) for the Sprint, Milestone and Story creation rules.
+## 快速入口
+
+- [项目 Wiki 概览](README.md)
+- [当前 Sprint：2026-10-19 M0 基线冻结](sprints/Sprint-2026-10-19.md)
+- [M0：方案与设备基线冻结](milestones/Milestone-0-Baseline.md)
+- [路线图与技术栈](roadmap.md)
+- [里程碑与验收标准](milestones.md)
+- [Authoring Guide](Authoring-Guide.md)
