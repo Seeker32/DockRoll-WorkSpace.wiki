@@ -8,7 +8,7 @@ status: active
 lang: zh-CN
 owners: [Team]
 tags: [ota]
-updated_at: 2026-10-18
+updated_at: 2026-10-21
 order: 1
 area: project
 ---
@@ -22,6 +22,6 @@ area: project
 - [项目 Wiki 概览](README.md)
 - [当前 Sprint：2026-10-19 M0 基线冻结](sprints/Sprint-2026-10-19.md)
 - [M0：方案与设备基线冻结](milestones/Milestone-0-Baseline.md)
-- [路线图与技术栈](roadmap.md)
+- [路线图与技术栈](technical/roadmap.md)
 - [里程碑与验收标准](milestones.md)
-- [Authoring Guide](Authoring-Guide.md)
+- [Authoring Guide](guides/Authoring-Guide.md)

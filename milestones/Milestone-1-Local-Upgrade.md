@@ -51,6 +51,6 @@ risk_summary: Compose 多服务更新不具备原子性，配置挂载及资源�
 
 ## 关联文档
 
-- [路线图与技术栈](../roadmap.md)
+- [路线图与技术栈](../technical/roadmap.md)
 - [详细验收清单](../milestones.md)
 - [下一里程碑：远程 MVP](Milestone-2-Remote-MVP.md)

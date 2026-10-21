@@ -55,5 +55,5 @@ risk_summary: 各扩展能力工作量差异较大，本里程碑仅验收规划
 
 ## 关联文档
 
-- [路线图与技术栈](../roadmap.md)
+- [路线图与技术栈](../technical/roadmap.md)
 - [扩展能力检查清单](../milestones.md)

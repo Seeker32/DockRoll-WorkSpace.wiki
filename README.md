@@ -8,7 +8,7 @@ status: draft
 lang: zh-CN
 owners: [Team]
 tags: [ota, delivery, roadmap]
-updated_at: 2026-10-18
+updated_at: 2026-10-21
 order: 10
 area: delivery
 ---
@@ -20,7 +20,7 @@ area: delivery
 ## 文档导航
 
 - [Sprint 2026-10-19：M0 基线冻结](sprints/Sprint-2026-10-19.md)：当前迭代的目标、故事、依赖和风险。
-- [路线图与技术栈](roadmap.md)：范围、架构、技术选择与阶段安排。
+- [路线图与技术栈](technical/roadmap.md)：范围、架构、技术选择与阶段安排。
 - [里程碑与验收标准](milestones.md)：交付清单、阶段依赖和故障验证要求。
 - [M0：方案与设备基线冻结](milestones/Milestone-0-Baseline.md)
 - [M1：本地升级闭环](milestones/Milestone-1-Local-Upgrade.md)
@@ -38,7 +38,7 @@ area: delivery
 
 ## 文档维护约定
 
-遵循 [Authoring Guide](Authoring-Guide.md)。每页使用 YAML frontmatter 和稳定 ID；里程碑状态与目标完成情况只在对应里程碑文件的 frontmatter 维护，进度由门户推导。验收前不得将目标标记为完成。
+遵循 [Authoring Guide](guides/Authoring-Guide.md)。每页使用 YAML frontmatter 和稳定 ID；里程碑状态与目标完成情况只在对应里程碑文件的 frontmatter 维护，进度由门户推导。验收前不得将目标标记为完成。
 
 里程碑目标日期为暂定排期，详见各文件说明。M0 已排入 Sprint 2026-10-19；M1～M4 尚未安排 Sprint，`related_sprint_ids` 保持空数组，不创建占位 Sprint 或悬空关联。Sprint 进度由 `stories/` 中的故事状态和点数推导，不手写完成率。
 

@@ -45,6 +45,6 @@ risk_summary: 边缘网络、私有仓库凭证和设备身份生命周期未验
 
 ## 关联文档
 
-- [路线图与技术栈](../roadmap.md)
+- [路线图与技术栈](../technical/roadmap.md)
 - [详细验收清单](../milestones.md)
 - [下一里程碑：可靠性与试点](Milestone-3-Pilot.md)

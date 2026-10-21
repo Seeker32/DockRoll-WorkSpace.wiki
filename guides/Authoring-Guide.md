@@ -8,7 +8,7 @@ status: active
 lang: en-US
 owners: [Team]
 tags: [portal, delivery, governance]
-updated_at: 2026-09-12
+updated_at: 2026-10-21
 order: 2
 area: delivery
 ---
@@ -24,9 +24,12 @@ Git is the source of truth. The portal only reads Markdown declared in `.project
 | Sprint | `sprints/Sprint-YYYY-MM-DD.md` | `templates/Sprint-Template.md` |
 | Milestone | `milestones/Milestone-N-Name.md` | `templates/Milestone-Template.md` |
 | Story | `stories/Story-Name.md` | `templates/Story-Template.md` |
-| Technical, guide, ADR, overview | any folder outside `templates/` | `templates/Technical-Document-Template.md` |
+| Technical document | `technical/Name.md` | `templates/Technical-Document-Template.md` |
+| Guide | `guides/Name.md` | `templates/Technical-Document-Template.md` |
+| ADR | `adr/ADR-N-Name.md` | `templates/Technical-Document-Template.md` |
+| Overview | `Name.md` at the wiki root | `templates/Technical-Document-Template.md` |
 
-`templates/` and any path segment starting with `.` are never indexed.
+`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents.
 
 ## Shared frontmatter
 
@@ -104,7 +107,16 @@ Write the description as "As a `<role>`, I want `<capability>`, so that `<benefi
 
 ## Technical documents
 
-Extra field `area` names the owning subsystem. Status: `draft`, `active`, `deprecated` or `archived`. Use `technical` for design, `guide` for procedures, `adr` for durable decisions and `overview` for navigation or context.
+Extra field `area` names the owning subsystem. Status: `draft`, `active`, `deprecated` or `archived`. The Technical Docs page groups documents by `type` into four sections:
+
+| `type` | Purpose | Typical content |
+| --- | --- | --- |
+| `technical` | Design documents | Architecture, module design, data flow and interface contracts of a subsystem |
+| `guide` | Procedures | Setup, operation, troubleshooting and release how-tos |
+| `adr` | Durable decisions | Architecture decision records: context, options considered, decision and consequences |
+| `overview` | Navigation and context | Area introductions, reading maps and onboarding material |
+
+Pick the type that matches the content, not the folder: the docs page classifies by `type`, so designs, procedures, decisions and overviews of every workspace appear in separate, comparable sections.
 
 ## Validation
 

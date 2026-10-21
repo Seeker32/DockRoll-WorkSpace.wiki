@@ -8,14 +8,14 @@ status: draft
 lang: zh-CN
 owners: [Team]
 tags: [ota, delivery, milestone, acceptance]
-updated_at: 2026-10-18
+updated_at: 2026-10-21
 order: 30
 area: delivery
 ---
 
 # 里程碑与验收标准
 
-关联文档：[路线图与技术栈](roadmap.md)。
+关联文档：[路线图与技术栈](technical/roadmap.md)。
 
 ## 跟踪规则
 

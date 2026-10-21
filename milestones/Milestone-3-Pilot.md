@@ -51,5 +51,5 @@ risk_summary: 断电持久化行为、磁盘条件和数据库迁移兼容性可
 
 ## 关联文档
 
-- [路线图与技术栈](../roadmap.md)
+- [路线图与技术栈](../technical/roadmap.md)
 - [下一里程碑：扩展能力规划](Milestone-4-Extensions.md)

@@ -8,7 +8,7 @@ status: draft
 lang: zh-CN
 owners: [Team]
 tags: [ota, go, docker, compose, roadmap]
-updated_at: 2026-10-16
+updated_at: 2026-10-21
 order: 20
 area: ota
 ---
@@ -44,16 +44,16 @@ area: ota
                                └─ 配置文件管理
 ```
 
-Agent 作为 systemd 服务运行，主动连接管理服务。初期采用 HTTPS 轮询、随机抖动和指数退避，避免依赖设备入站网络。只有出现明确实时需求时再引入通知通道，任务记录仍作为执行依据。
+Agent 由 systemd 或 Supervisor 管理，按设备实际环境选择，主动连接管理服务。初期采用 HTTPS 轮询、随机抖动和指数退避，避免依赖设备入站网络。只有出现明确实时需求时再引入通知通道，任务记录仍作为执行依据。两类服务管理方式均需验证开机启动、退出恢复与重启后的状态核对，现场版本和验证计划见[设备与支持范围基线](Device-Support-Baseline.md)。
 
 ## 推荐技术栈
 
 | 模块 | 初步选择 | 落地要求 |
 | --- | --- | --- |
 | 语言 | Go，受支持的稳定版本 | P0 锁定版本及支持架构 |
-| 服务管理 | systemd | 开机启动、退出恢复、journald 日志 |
+| 服务管理 | systemd 或 Supervisor（2026-10-21 用户确认） | 开机启动、退出恢复；日志接入按管理器适配，最低版本与验证记录待补齐 |
 | 单容器执行 | 官方 Go SDK `github.com/moby/moby/client` | 固定依赖、协商 API 版本，验证设备兼容性 |
-| Compose 执行 | Docker Compose CLI 插件，候选基线 v5.6.0 + `os/exec.CommandContext` | 使用 `docker compose`；P0 验证并锁定支持版本，参数数组调用、超时后核对真实状态 |
+| Compose 执行 | Docker Compose CLI 插件，最低版本 v5.0.1 + `os/exec.CommandContext` | 使用 `docker compose`；最低边界验证 v5.0.1，补充验证 v5.6.0；P0 锁定实测组合，参数数组调用、超时后核对真实状态 |
 | 本地状态 | SQLite，候选驱动 `modernc.org/sqlite` | 持久化任务、步骤、版本和恢复记录 |
 | 通信 | `net/http` + HTTPS | 超时、身份验证、重试、幂等上报 |
 | 日志 | `log/slog` + journald | 携带 task_id、release_id、app_id，敏感信息脱敏 |
@@ -67,11 +67,11 @@ Agent 作为 systemd 服务运行，主动连接管理服务。初期采用 HTTP
 
 ### Compose 版本基线
 
-截至 2026-10-16，官方已发布 Docker Compose v5.6.0。本文使用“Docker Compose CLI 插件”描述执行方式，候选测试基线为 v5.6.0，不再将当前插件统称为 Compose v2。
+2026-10-21 用户确定 Docker Compose CLI 插件最低版本为 v5.0.1，以该版本验证最低边界，原计划 v5.6.0 保留为补充验证候选。本文使用“Docker Compose CLI 插件”描述执行方式，不将当前插件统称为 Compose v2。
 
 CLI 版本、`docker compose` 命令形式以及 Compose 文件格式是不同概念；CLI 升级到 v5 不意味着应在 `compose.yaml` 中填写 `version: "5"`。配置以 Compose Specification 和已验证的功能子集为准。
 
-Agent 预检查读取 `docker compose version --short`，按明确的支持矩阵校验版本，并验证实际使用的命令参数和配置能力。v5.6.0 是待验证的候选基线，不等于已经完成兼容验收，也不代表自动接受全部更新版本。若现场需要支持旧版插件，应在 P0 明确并补充测试；旧版 Python `docker-compose` 的支持需单独决策。
+Agent 预检查读取 `docker compose version --short`，按语义版本核对 v5.0.1 下限及明确的支持矩阵，并验证实际使用的命令参数和配置能力。候选版本不等于已经完成兼容验收，达到最低版本也不代表自动接受全部更新版本。低于 v5.0.1 的插件及旧版 Python `docker-compose` 不进入首版支持范围；缺失、无法识别或未验证的组合在改变现有业务前拒绝，不自动升级运行时。其他组件候选版本及参考资料见[设备与支持范围基线](Device-Support-Baseline.md#候选验证环境)。
 
 ## 应用发布模型
 
@@ -124,17 +124,17 @@ release/
 
 | 阶段 | 目标 | 初步投入 | 对应里程碑 |
 | --- | --- | --- | --- |
-| P0 | 确定设备基线、发布协议、Compose 范围与恢复设计 | 约 1 周 | [M0 方案冻结](milestones/Milestone-0-Baseline.md) |
-| P1 | 本地单容器、Compose、配置及联合升级闭环 | 约 3～4 周 | [M1 本地升级闭环](milestones/Milestone-1-Local-Upgrade.md) |
-| P2 | 远程任务、设备认证、签名验证与状态上报 | 约 2～3 周 | [M2 远程 MVP](milestones/Milestone-2-Remote-MVP.md) |
-| P3 | 故障恢复、灰度控制、缓存管理和真实设备试点 | 约 2～4 周 | [M3 试点验收](milestones/Milestone-3-Pilot.md) |
-| P4 | 离线发布、多架构、自升级及主机维护 | 按需求拆分 | [M4 扩展能力规划](milestones/Milestone-4-Extensions.md) |
+| P0 | 确定设备基线、发布协议、Compose 范围与恢复设计 | 约 1 周 | [M0 方案冻结](../milestones/Milestone-0-Baseline.md) |
+| P1 | 本地单容器、Compose、配置及联合升级闭环 | 约 3～4 周 | [M1 本地升级闭环](../milestones/Milestone-1-Local-Upgrade.md) |
+| P2 | 远程任务、设备认证、签名验证与状态上报 | 约 2～3 周 | [M2 远程 MVP](../milestones/Milestone-2-Remote-MVP.md) |
+| P3 | 故障恢复、灰度控制、缓存管理和真实设备试点 | 约 2～4 周 | [M3 试点验收](../milestones/Milestone-3-Pilot.md) |
+| P4 | 离线发布、多架构、自升级及主机维护 | 按需求拆分 | [M4 扩展能力规划](../milestones/Milestone-4-Extensions.md) |
 
-以上是工作量估算，不是日历承诺；Compose 支持已计入 P1。各阶段以[里程碑验收](milestones.md)为准，不以周数结束为完成标志。
+以上是工作量估算，不是日历承诺；Compose 支持已计入 P1。各阶段以[里程碑验收](../milestones.md)为准，不以周数结束为完成标志。
 
 ## P0 待决策项
 
-- 设备数量、CPU 架构、发行版、systemd/Docker/Compose 基线。
+- 设备数量、CPU 架构、发行版、systemd 或 Supervisor / Docker / Compose 版本基线；已确认范围见[设备与支持范围基线](Device-Support-Baseline.md)，具体现场版本待补齐。
 - 已有单容器及 Compose 部署方式，以及是否需要接管存量应用。
 - 网络在线比例、带宽、代理、私有仓库认证、离线包需求。
 - 可用磁盘、停机预算、健康探针、恢复时间目标及试点设备范围。
@@ -146,6 +146,7 @@ release/
 - [Docker Go SDK](https://docs.docker.com/reference/api/engine/sdk/)
 - [Compose 生产部署](https://docs.docker.com/compose/how-tos/production/)
 - [Docker Compose v5.6.0 发布记录](https://github.com/docker/compose/releases/tag/v5.6.0)
+- [Docker Compose v5.0.1 发布记录](https://github.com/docker/compose/releases/tag/v5.0.1)
 - [Compose 版本与文件格式说明](https://docs.docker.com/compose/intro/history/)
 - [SQLite Go 驱动候选](https://pkg.go.dev/modernc.org/sqlite)
 - [TUF 安全模型，供后续可信更新机制评估](https://theupdateframework.io/docs/security/)

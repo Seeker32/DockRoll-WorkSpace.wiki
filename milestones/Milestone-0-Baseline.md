@@ -8,7 +8,7 @@ status: planned
 lang: zh-CN
 owners: [Team]
 tags: [ota, milestone, architecture, baseline]
-updated_at: 2026-10-18
+updated_at: 2026-10-21
 order: 100
 target_date: 2026-10-23
 related_sprint_ids: [sprint-2026-10-19]
@@ -22,7 +22,7 @@ goals:
   - id: ota-m0-recovery-design
     title: 状态机、安全及恢复方案完成评审
     done: false
-risk_summary: 设备环境、停机预算、存量 Compose 接管和团队容量尚未确认，可能影响技术选择及排期。
+risk_summary: 已确认停机与恢复口径、Compose 最低版本及接管原则；现场版本、设备与应用清单、资源条件和团队容量仍待确认，可能影响验证及排期。
 ---
 
 # M0：方案与设备基线冻结
@@ -35,7 +35,7 @@ risk_summary: 设备环境、停机预算、存量 Compose 接管和团队容量
 
 | 目标 ID | 交付物 | 验收标准 |
 | --- | --- | --- |
-| ota-m0-device-baseline | OS/架构、Go、Docker、Compose 版本矩阵与验证记录 | 以 Compose v5.6.0 为候选基线验证 `docker compose` 命令、配置及目标 Docker Engine 组合；明确旧版兼容范围、试点范围、磁盘条件、停机及恢复目标 |
+| ota-m0-device-baseline | OS/架构、Go、Docker、Compose 版本矩阵与验证记录 | Compose 最低版本为 v5.0.1，以 v5.0.1 验证最低边界、v5.6.0 补充验证 `docker compose` 命令、配置及目标 Docker Engine 组合；明确旧版兼容范围、试点范围、磁盘条件、停机及恢复目标 |
 | ota-m0-release-contract | 发布清单 schema，单容器、Compose、配置样例包 | 样例可校验；明确镜像 digest、配置哈希、密钥引用、资源归属、存量接管和服务增删规则 |
 | ota-m0-recovery-design | 状态机、持久化、安全与恢复设计 | 说明每步中断后的核对和恢复动作，定义幂等、互斥、签名信任、回退授权及人工处置边界 |
 
@@ -46,6 +46,8 @@ risk_summary: 设备环境、停机预算、存量 Compose 接管和团队容量
 ## 关联文档
 
 - [当前 Sprint：M0 基线冻结](../sprints/Sprint-2026-10-19.md)
-- [路线图与技术栈](../roadmap.md)
+- [路线图与技术栈](../technical/roadmap.md)
 - [详细验收清单](../milestones.md#m0方案与设备基线冻结)
+- [设备与支持范围基线（候选环境及已确认决策）](../technical/Device-Support-Baseline.md)
+- [M0 证据索引](../technical/M0-Evidence-Index.md)
 - [下一里程碑：本地升级闭环](Milestone-1-Local-Upgrade.md)
