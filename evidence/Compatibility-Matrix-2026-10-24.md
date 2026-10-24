@@ -24,7 +24,7 @@ area: ota
 - 执行方式：通过 `DOCKER_CONFIG` 指向独立 `cli-plugins/docker-compose` 切换版本，不修改已安装插件；每个组合使用独立 project name 和回环端口，只操作测试容器、网络和卷。
 - `arm64` 不是原生 arm64 主机：把 linux/arm64 Compose 发布二进制放进 `--platform linux/arm64` 的模拟容器，连接 amd64 Engine；测试容器仍为 amd64。该结果只证明 arm64 CLI 二进制的启动和命令行为。
 - 全程未使用 `docker compose down -v`；`down` 后先核对命名卷仍存在，再用显式记录的 `docker volume rm` 清理测试卷。
-- 原始日志逐个记录命令、关键环境变量、退出码、耗时和 stdout/stderr；汇总见 [summary.txt](compat-2026-10-24/logs/20261024T113000/summary.txt)。
+- 原始日志逐个记录命令、关键环境变量、退出码、耗时和 stdout/stderr；汇总见 [summary.txt](../../verification/compat-2026-10-24/logs/20261024T113000/summary.txt)。
 
 本次运行的 wiki HEAD 为 `99fa192ec4a2a717c89d181575f8c9799cd6ed56`，脚本和样例以 SHA-256 固定；该提交之后的工作区增量为本证据目录及相关文档。脚本、样例和工具哈希见[工具与哈希](#工具与哈希)。
 
@@ -32,12 +32,12 @@ area: ota
 
 | 字段 | 实际值 | 来源 |
 | --- | --- | --- |
-| OS | Ubuntu 24.04.4 LTS（Noble Numbat） | [00-environment.txt](compat-2026-10-24/logs/20261024T113000/00-environment.txt) |
+| OS | Ubuntu 24.04.4 LTS（Noble Numbat） | [00-environment.txt](../../verification/compat-2026-10-24/logs/20261024T113000/00-environment.txt) |
 | 内核 | `6.6.114.1-microsoft-standard-WSL2` | 同上 |
 | 架构 | `x86_64`（amd64） | 同上 |
 | 服务管理 | systemd 255.4-1ubuntu8.18，主机 `running`；`systemctl is-active docker` 为 `inactive`（daemon 由 Docker Desktop 提供） | 同上 |
 | Supervisor | 未发现 `supervisord`，发行版无 supervisor 包；当前用户无 root/sudo | 同上 |
-| Go | 本机 `go1.26.0`；下载验证工具链 `go1.27.3` | [01-tooling.txt](compat-2026-10-24/logs/20261024T113000/01-tooling.txt) |
+| Go | 本机 `go1.26.0`；下载验证工具链 `go1.27.3` | [01-tooling.txt](../../verification/compat-2026-10-24/logs/20261024T113000/01-tooling.txt) |
 | Docker | CLI/Engine 29.9.2，Docker Desktop 4.96.3 (244472)，API 1.56，最小 API 1.40 | 00-environment.txt |
 | Engine 组件 | containerd v2.4.2；runc 1.5.2；docker-init 0.19.0 | 00-environment.txt |
 | 存储 | 驱动 `overlayfs`，数据目录 `/var/lib/docker` | 00-environment.txt |
@@ -46,7 +46,7 @@ area: ota
 
 ## 工具与哈希
 
-所有 Compose 二进制来自 GitHub Releases 的正式发布资产，Go 来自 go.dev；下载脚本见 [download-tooling.sh](compat-2026-10-24/scripts/download-tooling.sh)。
+所有 Compose 二进制来自 GitHub Releases 的正式发布资产，Go 来自 go.dev；下载脚本见 [download-tooling.sh](../../verification/compat-2026-10-24/scripts/download-tooling.sh)。
 
 | 工具 | 版本/文件 | SHA-256 |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ area: ota
 | Go 工具链 | 1.27.3 linux/amd64 压缩包 | `65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40` |
 | 已安装插件 | Docker Desktop Compose 5.6.1 | `47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0`（与下载的 5.6.1 amd64 相同） |
 
-脚本与样例的 SHA-256（运行时的完整清单见 [01-tooling.txt](compat-2026-10-24/logs/20261024T113000/01-tooling.txt)）：
+脚本与样例的 SHA-256（运行时的完整清单见 [01-tooling.txt](../../verification/compat-2026-10-24/logs/20261024T113000/01-tooling.txt)）：
 
 | 文件 | SHA-256 |
 | --- | --- |
@@ -80,14 +80,14 @@ area: ota
 
 | Compose | 架构 | 执行方式 | 检查 | 结果 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| 5.0.1 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/summary.json) |
-| 5.6.0 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-amd64/summary.json) |
-| 5.6.1 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-amd64/summary.json) |
-| 5.0.1 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-arm64/summary.json) |
-| 5.6.0 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-arm64/summary.json) |
-| 5.6.1 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-arm64/summary.json) |
+| 5.0.1 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/summary.json) |
+| 5.6.0 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-amd64/summary.json) |
+| 5.6.1 | amd64 | 本机插件（DOCKER_CONFIG 覆盖） | 41 | 41/41 通过 | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-amd64/summary.json) |
+| 5.0.1 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-arm64/summary.json) |
+| 5.6.0 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-arm64/summary.json) |
+| 5.6.1 | arm64 | arm64 CLI 在模拟容器中 | 41 | 41/41 通过（仅 CLI 行为） | [summary.json](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-arm64/summary.json) |
 
-每个 `summary.json` 包含 41 项检查的 expected/actual、每个子进程的 command/exit code/duration 和对应日志文件名。原始命令日志在各自组合目录下，例如 [5.0.1/amd64 运行目录](compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/)。
+每个 `summary.json` 包含 41 项检查的 expected/actual、每个子进程的 command/exit code/duration 和对应日志文件名。原始命令日志在各自组合目录下，例如 [5.0.1/amd64 运行目录](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/)。
 
 ### 关键命令的预期与实际
 
@@ -97,7 +97,7 @@ area: ota
 | --- | --- | --- | --- |
 | `docker compose version --short` | 等于被测版本 | `5.0.1` / `5.6.0` / `5.6.1` | 0 |
 | `docker compose config --quiet` | 可解析 | 无错误输出 | 0 |
-| `docker compose config` | digest、端口、环境变量、健康检查、重启策略均解析 | 见 [config 日志](compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/03-config.log)；`published: "18101"`、`host_ip: 127.0.0.1`、固定 digest | 0 |
+| `docker compose config` | digest、端口、环境变量、健康检查、重启策略均解析 | 见 [config 日志](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/03-config.log)；`published: "18101"`、`host_ip: 127.0.0.1`、固定 digest | 0 |
 | `docker compose config --format json` | JSON 输出且镜像为固定 digest | `services.web.image` 与固定引用一致 | 0 |
 | `docker compose pull` | 按 digest 拉取 | 成功；未改用 tag | 0 |
 | `docker compose up -d` | 启动 `web` 和 `worker`，`worker` 等 `web` 健康 | `web` 先 healthy，`worker` 随后 running | 0 |
@@ -130,7 +130,7 @@ area: ota
 | 5.6.0 | `500000000` / `67108864` | `500000000` / `67108864` |
 | 5.6.1 | `500000000` / `67108864` | `500000000` / `67108864` |
 
-结论：在实测版本中 `deploy.resources.limits` 默认就会被应用，`--compatibility` 未改变结果。该字段不属于首版执行子集；若后续纳管，需要加入发布清单 schema 和验收用例，不能默认依赖或默认忽略。证据：[deploy 检查](compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/05-deploy-inspect.log)、[compat 检查](compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/09-deploy-compat-inspect.log)。
+结论：在实测版本中 `deploy.resources.limits` 默认就会被应用，`--compatibility` 未改变结果。该字段不属于首版执行子集；若后续纳管，需要加入发布清单 schema 和验收用例，不能默认依赖或默认忽略。证据：[deploy 检查](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/05-deploy-inspect.log)、[compat 检查](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/09-deploy-compat-inspect.log)。
 
 ### `profiles`
 
@@ -138,7 +138,7 @@ area: ota
 - `--profile debug config --services` 输出 `base` 和 `extra`。
 - 默认 `up -d` 只创建 1 个容器；`extra` 未被启动。
 
-结论：支持，但 profile 默认不激活，OTA 必须显式声明并传递；否则会出现“配置中存在但运行中缺失”的服务。证据：[profile services](compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/11-profile-services.log)、[profile ps](compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/14-profile-ps.log)。
+结论：支持，但 profile 默认不激活，OTA 必须显式声明并传递；否则会出现“配置中存在但运行中缺失”的服务。证据：[profile services](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/11-profile-services.log)、[profile ps](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/14-profile-ps.log)。
 
 ### 未知/过时字段
 
@@ -150,15 +150,15 @@ area: ota
 | 5.6.0 | 1 | `services.sample.unknown_ota_field false schema` |
 | 5.6.1 | 1 | `services.sample.unknown_ota_field false schema` |
 
-由于同一样例还含过时的顶层 `version`，本轮没有单独隔离该字段的告警/接受行为；发布清单不应依赖顶层 `version`。未知字段的结论是明确的：三个版本都拒绝，但错误文本随版本变化，OTA 必须用自己的字段白名单校验，不能依赖 Compose 文本。证据：[5.0.1 config](compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/16-obsolete-config.log)、[5.6.1 config](compat-2026-10-24/logs/20261024T113000/fields/5.6.1-amd64/16-obsolete-config.log)。
+由于同一样例还含过时的顶层 `version`，本轮没有单独隔离该字段的告警/接受行为；发布清单不应依赖顶层 `version`。未知字段的结论是明确的：三个版本都拒绝，但错误文本随版本变化，OTA 必须用自己的字段白名单校验，不能依赖 Compose 文本。证据：[5.0.1 config](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.1-amd64/16-obsolete-config.log)、[5.6.1 config](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.6.1-amd64/16-obsolete-config.log)。
 
 ### 最低版本负向边界
 
-Compose 5.0.0 二进制可执行并输出 `5.0.0`，按语义版本判定低于 5.0.1；本轮只做版本判定，没有执行 `pull/up/down`。结论：预检查拒绝，不进入支持矩阵。证据：[5.0.0 summary](compat-2026-10-24/logs/20261024T113000/fields/5.0.0-amd64/summary.json)。
+Compose 5.0.0 二进制可执行并输出 `5.0.0`，按语义版本判定低于 5.0.1；本轮只做版本判定，没有执行 `pull/up/down`。结论：预检查拒绝，不进入支持矩阵。证据：[5.0.0 summary](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.0-amd64/summary.json)。
 
 ## `os/exec.CommandContext` 超时与取消
 
-用 [probe-timeout/main.go](compat-2026-10-24/scripts/probe-timeout/main.go) 对 `docker compose up -d --wait --wait-timeout 60` 设置 3 秒超时。样例健康检查故意失败，因此 CLI 在 `Waiting` 阶段被取消；超时后立即用 `compose ps --all`、`docker ps -a --filter label=com.docker.compose.project=…` 查询真实状态，再执行 `compose down` 清理。
+用 [probe-timeout/main.go](../../verification/compat-2026-10-24/scripts/probe-timeout/main.go) 对 `docker compose up -d --wait --wait-timeout 60` 设置 3 秒超时。样例健康检查故意失败，因此 CLI 在 `Waiting` 阶段被取消；超时后立即用 `compose ps --all`、`docker ps -a --filter label=com.docker.compose.project=…` 查询真实状态，再执行 `compose down` 清理。
 
 | Compose | 取消方式 | 超时 | 进程退出 | 超时后容器 | 清理 |
 | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ Compose 5.0.0 二进制可执行并输出 `5.0.0`，按语义版本判定低于 
 | 5.6.1 | 默认 kill | 是（3004 ms） | -1；`signal: killed` | `ota-timeout-561-kill-…-slow-1` 运行中 | `down` 退出 0，容器清空 |
 | 5.6.1 | SIGINT | 是（3004 ms） | 130；`exit status 130` | `ota-timeout-561-interrupt-…-slow-1` 运行中 | `down` 退出 0，容器清空 |
 
-原始结果：[5.0.1 kill](compat-2026-10-24/logs/20261024T113000/timeout/5.0.1-kill.json)、[5.0.1 interrupt](compat-2026-10-24/logs/20261024T113000/timeout/5.0.1-interrupt.json)、[5.6.1 kill](compat-2026-10-24/logs/20261024T113000/timeout/5.6.1-kill.json)、[5.6.1 interrupt](compat-2026-10-24/logs/20261024T113000/timeout/5.6.1-interrupt.json)。
+原始结果：[5.0.1 kill](../../verification/compat-2026-10-24/logs/20261024T113000/timeout/5.0.1-kill.json)、[5.0.1 interrupt](../../verification/compat-2026-10-24/logs/20261024T113000/timeout/5.0.1-interrupt.json)、[5.6.1 kill](../../verification/compat-2026-10-24/logs/20261024T113000/timeout/5.6.1-kill.json)、[5.6.1 interrupt](../../verification/compat-2026-10-24/logs/20261024T113000/timeout/5.6.1-interrupt.json)。
 
 结论（供恢复设计）：
 
@@ -185,8 +185,8 @@ Compose 5.0.0 二进制可执行并输出 `5.0.0`，按语义版本判定低于 
 
 - 两个工具链均编译成功并执行 `Ping(NegotiateAPIVersion)`、`ServerVersion` 和只读 `ContainerList`；协商后的客户端 API 与服务器 API 均为 1.56。
 - `ContainerList` 返回 4 个已有停止容器；探测未创建、启动、停止或删除任何容器。
-- 构建信息（依赖模块和版本）见 [go1.27.3 buildinfo](compat-2026-10-24/logs/20261024T113000/sdk/buildinfo-go1.27.3.txt) 与 [go1.26.0 buildinfo](compat-2026-10-24/logs/20261024T113000/sdk/buildinfo-go1.26.0.txt)；运行输出见 [go1.27.3](compat-2026-10-24/logs/20261024T113000/sdk/go1.27.3.txt) 与 [go1.26.0](compat-2026-10-24/logs/20261024T113000/sdk/go1.26.0.txt)。
-- 复现时使用 `GOSUMDB=off` 和独立 `GOMODCACHE`（运行环境模块缓存只读），依赖的校验和已固定在提交的 `go.sum` 中。SDK 探测源码见 [main.go](compat-2026-10-24/scripts/sdk-probe/main.go)。
+- 构建信息（依赖模块和版本）见 [go1.27.3 buildinfo](../../verification/compat-2026-10-24/logs/20261024T113000/sdk/buildinfo-go1.27.3.txt) 与 [go1.26.0 buildinfo](../../verification/compat-2026-10-24/logs/20261024T113000/sdk/buildinfo-go1.26.0.txt)；运行输出见 [go1.27.3](../../verification/compat-2026-10-24/logs/20261024T113000/sdk/go1.27.3.txt) 与 [go1.26.0](../../verification/compat-2026-10-24/logs/20261024T113000/sdk/go1.26.0.txt)。
+- 复现时使用 `GOSUMDB=off` 和独立 `GOMODCACHE`（运行环境模块缓存只读），依赖的校验和已固定在提交的 `go.sum` 中。SDK 探测源码见 [main.go](../../verification/compat-2026-10-24/scripts/sdk-probe/main.go)。
 
 ## 覆盖与遗漏
 
@@ -209,10 +209,10 @@ Compose 5.0.0 二进制可执行并输出 `5.0.0`，按语义版本判定低于 
 
 ```bash
 # 1. 下载 Compose 发布二进制和 Go 1.27.3（写入仓库外的 .tmp/）
-bash .wiki/evidence/compat-2026-10-24/scripts/download-tooling.sh
+bash verification/compat-2026-10-24/scripts/download-tooling.sh
 
 # 2. 执行完整验证（可指定 RUN_ID）
-bash .wiki/evidence/compat-2026-10-24/scripts/run-all.sh 20261024T113000
+bash verification/compat-2026-10-24/scripts/run-all.sh 20261024T113000
 ```
 
 - 需要可访问 Docker socket、Docker Hub 公开镜像（固定 BusyBox digest）和 GitHub Releases/go.dev；不需要 sudo。
@@ -225,15 +225,15 @@ bash .wiki/evidence/compat-2026-10-24/scripts/run-all.sh 20261024T113000
 
 | 内容 | 路径 |
 | --- | --- |
-| 完整汇总 | [summary.txt](compat-2026-10-24/logs/20261024T113000/summary.txt) |
-| 环境快照 | [00-environment.txt](compat-2026-10-24/logs/20261024T113000/00-environment.txt) |
-| 工具、脚本和样例哈希 | [01-tooling.txt](compat-2026-10-24/logs/20261024T113000/01-tooling.txt) |
-| Compose 矩阵 | [matrix](compat-2026-10-24/logs/20261024T113000/matrix/)（6 个组合目录，各含 `summary.json` 和原始日志） |
-| 字段探测 | [fields](compat-2026-10-24/logs/20261024T113000/fields/)（5.0.0、5.0.1、5.6.0、5.6.1） |
-| 超时/取消 | [timeout](compat-2026-10-24/logs/20261024T113000/timeout/)（4 个 JSON） |
-| SDK | [sdk](compat-2026-10-24/logs/20261024T113000/sdk/)（两个工具链的输出和 build info） |
-| 脚本 | [scripts](compat-2026-10-24/scripts/) |
-| 样例 | [samples](compat-2026-10-24/samples/) |
+| 完整汇总 | [summary.txt](../../verification/compat-2026-10-24/logs/20261024T113000/summary.txt) |
+| 环境快照 | [00-environment.txt](../../verification/compat-2026-10-24/logs/20261024T113000/00-environment.txt) |
+| 工具、脚本和样例哈希 | [01-tooling.txt](../../verification/compat-2026-10-24/logs/20261024T113000/01-tooling.txt) |
+| Compose 矩阵 | [matrix](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/)（6 个组合目录，各含 `summary.json` 和原始日志） |
+| 字段探测 | [fields](../../verification/compat-2026-10-24/logs/20261024T113000/fields/)（5.0.0、5.0.1、5.6.0、5.6.1） |
+| 超时/取消 | [timeout](../../verification/compat-2026-10-24/logs/20261024T113000/timeout/)（4 个 JSON） |
+| SDK | [sdk](../../verification/compat-2026-10-24/logs/20261024T113000/sdk/)（两个工具链的输出和 build info） |
+| 脚本 | [scripts](../../verification/compat-2026-10-24/scripts/) |
+| 样例 | [samples](../../verification/compat-2026-10-24/samples/) |
 
 ## 结论与关联
 

@@ -43,10 +43,10 @@ Compose 版本通过 `DOCKER_CONFIG` 指向独立插件目录切换；5.6.1 下�
 
 | 对象 | 边界 | 状态 | 结论与证据 |
 | --- | --- | --- | --- |
-| Compose CLI 插件 | 最低 **5.0.1** | 已验证（amd64） | 6 条命令与配置子集全部通过，作为最低边界准入；[5.0.1/amd64 结果](../evidence/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/summary.json) |
-| Compose CLI 插件 | 5.6.0（补充候选） | 已验证（amd64） | 通过同一套检查；[5.6.0/amd64 结果](../evidence/compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-amd64/summary.json) |
-| Compose CLI 插件 | 5.6.1（现场实际） | 已验证（amd64） | 通过同一套检查；与已安装插件二进制一致；[5.6.1/amd64 结果](../evidence/compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-amd64/summary.json) |
-| Compose CLI 插件 | `<5.0.1`（含 5.0.0） | 不支持 | 预检查必须拒绝；5.0.0 二进制只做了版本判定，未执行升级命令；[5.0.0 结果](../evidence/compat-2026-10-24/logs/20261024T113000/fields/5.0.0-amd64/summary.json) |
+| Compose CLI 插件 | 最低 **5.0.1** | 已验证（amd64） | 6 条命令与配置子集全部通过，作为最低边界准入；[5.0.1/amd64 结果](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/summary.json) |
+| Compose CLI 插件 | 5.6.0（补充候选） | 已验证（amd64） | 通过同一套检查；[5.6.0/amd64 结果](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.0-amd64/summary.json) |
+| Compose CLI 插件 | 5.6.1（现场实际） | 已验证（amd64） | 通过同一套检查；与已安装插件二进制一致；[5.6.1/amd64 结果](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.6.1-amd64/summary.json) |
+| Compose CLI 插件 | `<5.0.1`（含 5.0.0） | 不支持 | 预检查必须拒绝；5.0.0 二进制只做了版本判定，未执行升级命令；[5.0.0 结果](../../verification/compat-2026-10-24/logs/20261024T113000/fields/5.0.0-amd64/summary.json) |
 | Python `docker-compose` | 旧命令 | 不支持 | 首版不调用、不回退；本机 PATH 中的 `docker-compose` 实际是 5.6.1 插件符号链接，Python `compose` 模块不存在 |
 | Docker Engine | 29.9.2 | 已验证 | 与 5.0.1/5.6.0/5.6.1 的命令、配置和 SDK 组合通过 |
 | Docker Engine | 其他版本 | 未验证 | 未取得证据前拒绝准入，不按 API 版本推断全部兼容 |
@@ -91,7 +91,7 @@ Compose 版本通过 `DOCKER_CONFIG` 指向独立插件目录切换；5.6.1 下�
 | `docker compose exec -T …`（辅助探针） | 0 | 0 | 0 | 环境变量、配置目录、卷内容符合预期 |
 | `docker compose down` | 0 | 0 | 0 | 删除本次容器和默认网络；命名卷保留；未使用 `-v` |
 
-每个组合共 41 项检查，结果全部通过；原始命令日志见[5.0.1/amd64 运行目录](../evidence/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/)（其他组合同级目录）。arm64 模拟组合也通过 41 项检查，但结论受原生环境缺失限制。
+每个组合共 41 项检查，结果全部通过；原始命令日志见[5.0.1/amd64 运行目录](../../verification/compat-2026-10-24/logs/20261024T113000/matrix/5.0.1-amd64/)（其他组合同级目录）。arm64 模拟组合也通过 41 项检查，但结论受原生环境缺失限制。
 
 ## 配置子集
 
@@ -160,11 +160,11 @@ Compose 版本通过 `DOCKER_CONFIG` 指向独立插件目录切换；5.6.1 下�
 ## 复现与证据
 
 - 完整记录：[运行时兼容性验证记录（2026-10-24）](../evidence/Compatibility-Matrix-2026-10-24.md)。
-- 汇总结果：[summary.txt](../evidence/compat-2026-10-24/logs/20261024T113000/summary.txt)。
-- 环境快照：[00-environment.txt](../evidence/compat-2026-10-24/logs/20261024T113000/00-environment.txt)。
-- 工具与脚本哈希：[01-tooling.txt](../evidence/compat-2026-10-24/logs/20261024T113000/01-tooling.txt)。
-- 复现脚本：[download-tooling.sh](../evidence/compat-2026-10-24/scripts/download-tooling.sh)、[run-all.sh](../evidence/compat-2026-10-24/scripts/run-all.sh)、[run_matrix.py](../evidence/compat-2026-10-24/scripts/run_matrix.py)、[run_fields.py](../evidence/compat-2026-10-24/scripts/run_fields.py)。
-- 样例：[compose.yaml](../evidence/compat-2026-10-24/samples/compose.yaml)、[compose-timeout.yaml](../evidence/compat-2026-10-24/samples/compose-timeout.yaml)。
+- 汇总结果：[summary.txt](../../verification/compat-2026-10-24/logs/20261024T113000/summary.txt)。
+- 环境快照：[00-environment.txt](../../verification/compat-2026-10-24/logs/20261024T113000/00-environment.txt)。
+- 工具与脚本哈希：[01-tooling.txt](../../verification/compat-2026-10-24/logs/20261024T113000/01-tooling.txt)。
+- 复现脚本：[download-tooling.sh](../../verification/compat-2026-10-24/scripts/download-tooling.sh)、[run-all.sh](../../verification/compat-2026-10-24/scripts/run-all.sh)、[run_matrix.py](../../verification/compat-2026-10-24/scripts/run_matrix.py)、[run_fields.py](../../verification/compat-2026-10-24/scripts/run_fields.py)。
+- 样例：[compose.yaml](../../verification/compat-2026-10-24/samples/compose.yaml)、[compose-timeout.yaml](../../verification/compat-2026-10-24/samples/compose-timeout.yaml)。
 
 复现时需可访问 Docker socket、Docker Hub（BusyBox 固定 digest）和 GitHub Releases；arm64 部分依赖 Docker Desktop 的 arm64 模拟能力。脚本只在独立 project name 下操作，不接触已有业务容器或卷，不使用 `down -v`。
 

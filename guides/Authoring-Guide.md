@@ -30,7 +30,7 @@ Git is the source of truth. The portal only reads Markdown declared in `.project
 | ADR | `adr/ADR-N-Name.md` | `templates/Technical-Document-Template.md` |
 | Overview | `Name.md` at the wiki root | `templates/Technical-Document-Template.md` |
 
-`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents. Evidence records collected for acceptance live in `evidence/` with `type: evidence` and are shown in their own section.
+`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents. Evidence records collected for acceptance live in `evidence/` with `type: evidence` and are shown in their own section. The wiki holds Markdown documents only; store scripts, logs, generated outputs and other verification artifacts in the workspace-level `verification/` folder and link to them from evidence records.
 
 ## Shared frontmatter
 

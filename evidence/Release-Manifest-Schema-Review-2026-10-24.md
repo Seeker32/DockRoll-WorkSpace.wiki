@@ -1,0 +1,73 @@
+---
+schema_version: 1
+id: ota-release-schema-review-20261024
+type: evidence
+title: 发布清单 Schema v1.0 评审记录（2026-10-24）
+summary: 对照 Story 验收标准评审 manifest v1.0 的字段规则、校验器、合法/非法样例和演进策略，记录结论、决策与遗留事项。
+status: active
+lang: zh-CN
+owners: [Seeker32]
+tags: [ota, m0, release, schema, review]
+updated_at: 2026-10-24
+order: 37
+area: ota
+---
+
+# 发布清单 Schema v1.0 评审记录（2026-10-24）
+
+## 基本信息
+
+| 项目 | 内容 |
+| --- | --- |
+| 评审对象 | [manifest.json v1.0 契约](../technical/Release-Manifest-Schema-v1.md)、[JSON Schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[校验器](../../verification/release-schema-2026-10-24/validate_manifest.py)、合法/非法样例 |
+| 评审日期 | 2026-10-24 |
+| 评审方式 | 对照 [Story 验收标准](../stories/Story-Release-Manifest-Schema.md) 逐项核查；运行 `./run-validation.sh` 复核 3 个合法样例、12 个非法样例和 schema 自检 |
+| 评审执行 | Agent Engineer（本对话 Codex，作者自查） |
+| Owner / 最终验收 | Seeker32；M0 全量验收与里程碑目标仍由[M0 证据评审与基线冻结](../stories/Story-Baseline-Review.md)判定 |
+| 验证证据 | [发布清单 Schema 验证记录（2026-10-24）](Release-Manifest-Schema-2026-10-24.md)、[完整输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) |
+| 结论 | **技术评审通过（有条件）**；无阻塞项；条件项均为已分配 owner 和门禁的后续工作 |
+
+本次评审是 Story 级技术评审，不是 M0 证据评审。评审通过不代表 M0 的 `ota-m0-release-contract` 目标自动完成，也不代表真实设备或 M1 执行器已验证。
+
+## 验收标准逐项核查
+
+| # | 验收项 | 证据 | 结论 |
+| --- | --- | --- | --- |
+| 1 | schema v1 至少包含 schema_version、release_id、app_id、release_type，OS/架构与最低 Agent/Docker/Compose，镜像 digest，配置/文件哈希与大小，启动规格，配置生效策略，健康检查与观察窗口，回滚策略，签名信息 | [字段规则](../technical/Release-Manifest-Schema-v1.md#顶层字段)、[schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、三类合法样例 | 通过：全部字段存在且被样例覆盖；单容器覆盖启动规格，Compose/config 覆盖文件哈希/大小 |
+| 2 | 明确必填/可选、类型、枚举、默认值、未知字段处理，以及版本演进和向后兼容规则 | [字段表](../technical/Release-Manifest-Schema-v1.md#顶层字段)、[默认值](../technical/Release-Manifest-Schema-v1.md#未知字段默认值与版本演进)、[版本演进](../technical/Release-Manifest-Schema-v1.md#未知字段默认值与版本演进) | 通过：必填/可选/枚举/默认值有表；未知字段全局拒绝；major/minor 规则和旧设备拒绝更高 minor 的语义明确 |
+| 3 | 镜像按 digest 固定、配置文件按哈希和大小校验、密钥只允许受控引用且禁止内联；给出违规示例 | [镜像/制品规则](../technical/Release-Manifest-Schema-v1.md#镜像制品与哈希规则)、[密钥规则](../technical/Release-Manifest-Schema-v1.md#密钥与内联禁止)、非法样例 #2/#3/#4/#6/#9 | 通过：三类违规均有样例且被拒绝，错误含路径和原因 |
+| 4 | app_id 与 Compose project name 映射、资源归属字段/约束、存量接管和服务增删所需清单信息 | [资源归属](../technical/Release-Manifest-Schema-v1.md#资源归属与映射)、[接管与增删](../technical/Release-Manifest-Schema-v1.md#存量接管与服务增删)、Compose 合法样例、#8 | 通过：固定映射和三个归属 label 由 schema+语义强制；`takeover.existing_services` 与目标 `compose.services` 可计算增删；`shared_resources` 保护共享资源 |
+| 5 | 提供 JSON Schema 和一条机器可执行校验命令；合法/非法样例返回字段路径和原因 | [schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[命令](../technical/Release-Manifest-Schema-v1.md#文件布局与命令)、[输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) | 通过：`./run-validation.sh` 与单文件命令可用；非法输出均为 `$...: reason [rule]`；退出码 1 |
+| 6 | 非法样例至少覆盖缺失必填、镜像未按 digest 固定、哈希或大小不符、未知字段、内联密钥，且均被拒绝 | [非法样例表](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 通过：12 类非法样例全部拒绝，其中 #1/#2/#3/#4/#5/#6 对应最低要求，另补充版本、映射、密钥引用、配置根/权限、重复服务 |
+| 7 | schema 与规则完成评审，评审记录和样例链接到 M0 证据索引 | 本记录；[M0 证据索引](M0-Evidence-Index.md) | 通过：本记录、技术文档、schema、样例和验证输出已登记到证据索引；M0 目标状态保持未完成 |
+
+## 评审决策
+
+| ID | 决策 | 理由 |
+| --- | --- | --- |
+| D1 | `schema_version` 使用 `major.minor` 字符串，v1.0 只接受 `1.0` | 允许未来向后兼容的 minor 扩展；旧设备在字段校验前拒绝更高 minor，避免把新字段误报为未知字段 |
+| D2 | 在受支持版本内未知字段一律拒绝 | 与兼容性验证结论一致：不能依赖 Docker/Compose 的未知字段错误文本；字段白名单是 OTA 预检查的一部分 |
+| D3 | 镜像用 `repository` + `digest` 分离表达，禁止 tag | 便于机器判断 digest 固定；tag 只允许在构建/发布系统内部使用，不进入 manifest |
+| D4 | 签名对象为删除 `signature.signature` 后的 JCS 规范化字节，禁止浮点 | 保护算法、key_id、signed_at；整数单位避免跨语言浮点格式化差异 |
+| D5 | 配置目标固定在 `/etc/dockroll/apps/<app_id>/`，拒绝 world-writable | 限制受管文件边界，防止通过配置发布写系统路径或扩大权限 |
+| D6 | Compose project name 必须等于 `app_id`，接管时现有项目名也必须一致 | 保证回滚、orphan 清理和诊断可按单一映射过滤；不一致的存量栈需单独授权改名 |
+| D7 | `compose.services[]` 是目标完整集合，`takeover.existing_services[]` 是接管前集合；增删由差集推导 | 无需维护容易失真的增量列表；回滚按目标 manifest 恢复完整集合 |
+| D8 | 本 Story 只做信封和签名流程验证，生产信任根留给安全设计 | 避免在 schema Story 中擅自冻结公钥分发、轮换和重放策略；职责与 M0 安全目标分离 |
+
+## 遗留事项与门禁
+
+| ID | 事项 | Owner | 门禁/期限 | 对本次结论的影响 |
+| --- | --- | --- | --- | --- |
+| O1 | 生产签名信任根、公钥预置/轮换/过期、重放防护 | 安全/平台 owner（Seeker32 暂代） | M0 安全设计评审；M1 签名校验实现前 | 非阻塞：本 Story 只要求签名信息与规范化；样例密钥明确为非信任根 |
+| O2 | Compose 文件字段子集、`compose config` 解析、manifest 服务集合与 Compose 文件一致性 | Platform Engineer | Story 4 / M1 预检查 | 非阻塞：本 Story 冻结 manifest 契约；Compose 语义属于下一个 Story |
+| O3 | schema、校验器和样例复制到 DockRoll 仓库并固定依赖/SHA-256 | Agent Engineer | M1 开始前 | 非阻塞：当前证据目录为冻结副本，M1 需 vendoring |
+| O4 | registry 按 digest 拉取与校验失败分类 | Agent Engineer | M1 下载/校验实现 | 非阻塞：本 Story 校验器明确不拉取镜像 |
+| O5 | 真实设备配置落盘、reload/重建、回滚执行 | Platform Engineer | M1/M3 | 非阻塞：本 Story 是契约与拒绝规则，不是执行验证 |
+| O6 | 样例签名密钥为 test fixture，不可用于生产 | Seeker32 | 持续 | 已在文档、样例 key_id 和验证输出中标注 |
+
+## 结论
+
+- 7 项验收标准均有可复核证据，未发现阻塞性缺陷；12 个非法样例全部按预期拒绝并返回字段路径。
+- 本记录将 Story 状态更新为 `done`，完成日期 2026-10-24；该状态表示 Story 交付物完成并通过 Story 级技术评审。
+- 遗留事项 O1～O5 均已分配 owner 和门禁，不影响 manifest v1.0 作为 M0 发布契约；其中 O1、O2 分别由安全设计 Story 和 Story 4 承接。
+- M0 的 `ota-m0-release-contract` 目标仍保持 `done: false`，等待 [M0 证据评审](../stories/Story-Baseline-Review.md) 汇总判定；本记录不能替代 M0 评审。
