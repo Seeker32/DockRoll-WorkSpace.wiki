@@ -1,7 +1,7 @@
 ---
 schema_version: 1
 id: ota-m0-evidence-index
-type: technical
+type: evidence
 title: M0 证据索引
 summary: 从设备基线讨论开始汇总 M0 证据，持续标记输入缺口与待评审项。
 status: draft

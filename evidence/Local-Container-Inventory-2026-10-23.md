@@ -1,7 +1,7 @@
 ---
 schema_version: 1
 id: ota-local-container-inventory-20261023
-type: technical
+type: evidence
 title: 本机 Docker 容器只读盘点
 summary: 扫描当前 Docker Desktop Engine 的全部容器，记录 backend Compose 应用栈候选及其资源边界。
 status: active

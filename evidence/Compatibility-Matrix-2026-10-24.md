@@ -1,7 +1,7 @@
 ---
 schema_version: 1
 id: ota-compat-matrix-20261024
-type: technical
+type: evidence
 title: 运行时兼容性验证记录（2026-10-24）
 summary: 记录 Compose 5.0.1/5.6.0/5.6.1、Docker Engine 29.9.2、Go 与 Moby SDK 在 WSL-DEV-01 上的命令、配置子集、超时取消及工具哈希。
 status: active

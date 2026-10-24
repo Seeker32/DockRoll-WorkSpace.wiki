@@ -1,7 +1,7 @@
 ---
 schema_version: 1
 id: ota-wsl-ubuntu-2404-baseline-20261023
-type: technical
+type: evidence
 title: WSL Ubuntu 24.04 临时验证环境盘点
 summary: 记录当前 WSL 的实际系统和资源，以及 Docker Desktop 集成后的运行时版本与基础验证结果。
 status: active

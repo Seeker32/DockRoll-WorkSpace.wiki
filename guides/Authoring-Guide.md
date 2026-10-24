@@ -30,7 +30,7 @@ Git is the source of truth. The portal only reads Markdown declared in `.project
 | ADR | `adr/ADR-N-Name.md` | `templates/Technical-Document-Template.md` |
 | Overview | `Name.md` at the wiki root | `templates/Technical-Document-Template.md` |
 
-`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents. Evidence records collected for acceptance live in `evidence/` and keep `type: technical`.
+`templates/` and any path segment starting with `.` are never indexed. Overview pages stay at the wiki root; every other type keeps one folder per type, mirroring the `type` frontmatter field and the way the Technical Docs page groups documents. Evidence records collected for acceptance live in `evidence/` with `type: evidence` and are shown in their own section.
 
 ## Shared frontmatter
 
@@ -40,7 +40,7 @@ Every indexed page starts with YAML frontmatter.
 | --- | --- |
 | `schema_version` | must be `1` |
 | `id` | lowercase letters, digits and hyphens; unique across the workspace; must not change when the file moves |
-| `type` | `sprint`, `milestone`, `technical`, `guide`, `adr` or `overview` |
+| `type` | `sprint`, `milestone`, `technical`, `guide`, `adr`, `overview` or `evidence` |
 | `title`, `summary` | non-empty; `summary` is used as the search snippet |
 | `status` | values from the per-type tables below |
 | `lang` | `zh-CN` or `en-US` |
@@ -108,7 +108,7 @@ Write the description as "As a `<role>`, I want `<capability>`, so that `<benefi
 
 ## Technical documents
 
-Extra field `area` names the owning subsystem. Status: `draft`, `active`, `deprecated` or `archived`. The Technical Docs page groups documents by `type` into four sections:
+Extra field `area` names the owning subsystem. Status: `draft`, `active`, `deprecated` or `archived`. The Technical Docs page groups documents by `type` into five sections:
 
 | `type` | Purpose | Typical content |
 | --- | --- | --- |
@@ -116,8 +116,9 @@ Extra field `area` names the owning subsystem. Status: `draft`, `active`, `depre
 | `guide` | Procedures | Setup, operation, troubleshooting and release how-tos |
 | `adr` | Durable decisions | Architecture decision records: context, options considered, decision and consequences |
 | `overview` | Navigation and context | Area introductions, reading maps and onboarding material |
+| `evidence` | Verification records | Measured commands, environments, outputs and acceptance proofs collected for review |
 
-Pick the type that matches the content, not the folder: the docs page classifies by `type`, so designs, procedures, decisions and overviews of every workspace appear in separate, comparable sections.
+Pick the type that matches the content, not the folder: the docs page classifies by `type`, so designs, procedures, decisions, overviews and evidence of every workspace appear in separate, comparable sections.
 
 ## Validation
 
