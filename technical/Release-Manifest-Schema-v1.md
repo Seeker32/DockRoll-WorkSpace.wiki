@@ -26,7 +26,7 @@ area: ota
 | Python 依赖 | [requirements.txt](../../verification/release-schema-2026-10-24/requirements.txt)（jsonschema 4.10.3、cryptography 41.0.7） |
 | 一键回归命令 | [run-validation.sh](../../verification/release-schema-2026-10-24/run-validation.sh) |
 | 合法样例（三类） | [samples/valid](../../verification/release-schema-2026-10-24/samples/valid/) |
-| 非法样例（12 类） | [samples/invalid](../../verification/release-schema-2026-10-24/samples/invalid/) |
+| 非法样例（22 类） | [samples/invalid](../../verification/release-schema-2026-10-24/samples/invalid/) |
 | 完整校验输出 | [validation-2026-10-24.txt](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) |
 | 评审记录 | [发布清单 Schema v1.0 评审记录](../evidence/Release-Manifest-Schema-Review-2026-10-24.md) |
 | Story | [发布清单 schema v1 与校验](../stories/Story-Release-Manifest-Schema.md) |
@@ -79,11 +79,11 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `app_id` | 是 | string | `^[a-z][a-z0-9-]{2,31}$`；必须等于 `ownership.compose_project_name` |
 | `release_type` | 是 | enum | `single_container` / `compose` / `config` |
 | `created_at` | 是 | string | UTC 时间，格式 `YYYY-MM-DDTHH:MM:SSZ` |
-| `metadata` | 否 | object | 可选；`app_version`（semver）、`description`（≤256）、`source_commit`（7～40 位小写十六进制） |
+| `metadata` | 否 | object | 可选；`app_version`（semver）、`description`（≤256） |
 | `compatibility` | 是 | object | 见[兼容性条件](#兼容性条件) |
 | `ownership` | 是 | object | 见[资源归属与映射](#资源归属与映射) |
 | `takeover` | 否 | object | 存量接管；缺省等价 `mode: none` |
-| `shared_resources` | 否 | array | 受保护的共享卷/网络/宿主机路径；默认空数组 |
+| `shared_resources` | 否 | array | 受保护的共享卷/网络/宿主机路径；默认空数组；最多 32 项，见[共享资源声明](#共享资源声明) |
 | `container` | 条件必填 | object | `release_type=single_container` 时必填 |
 | `compose` | 条件必填 | object | `release_type=compose` 时必填 |
 | `config` | 条件必填 | object | `release_type=config` 时必填 |
@@ -113,7 +113,7 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | --- | --- | --- |
 | `ownership.owner` | 是 | 小写团队/责任标识，`^[a-z0-9][a-z0-9-]{1,31}$` |
 | `ownership.compose_project_name` | 是 | 必须等于 `app_id`；Compose 项目名、容器 label、配置根目录共用该映射 |
-| `ownership.labels` | 是 | 必须包含 `io.dockroll.managed=true`、`io.dockroll.app-id=<app_id>`、`io.dockroll.release-id=<release_id>`；允许附加标签 |
+| `ownership.labels` | 是 | 必须包含 `io.dockroll.managed=true`、`io.dockroll.app-id=<app_id>`、`io.dockroll.release-id=<release_id>`；最多 16 个键；所有键必须匹配 `^[a-z0-9][a-z0-9._-]{0,127}$`（ASCII，避免 Docker 和 JCS 差异） |
 
 映射规则：**一个 `app_id` 固定对应一个 Compose project name，且两者字符串相同**。配置文件写到 `/etc/dockroll/apps/<app_id>/`；容器/Compose 资源必须带上述标签。这样回滚、orphan 清理和诊断都能按 `app_id` 过滤，不需要猜测项目名。
 
@@ -136,20 +136,77 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 - `shared_resources[]`（`kind` 为 `volume`、`network` 或 `bind_path`，`protection` 固定 `preserve`）永远不因升级或回滚被删除；`takeover.preserve_shared_resources` 必须与之一致。
 - 存量接管前必须记录现有项目名、服务集合、共享资源和数据卷；当前盘点见[现有部署盘点](Existing-Deployment-Inventory.md)。
 
+### 共享资源声明
+
+`shared_resources[]` 声明不能由 OTA 删除的资源。`name` 是逻辑标识，`path` 只用于 `bind_path` 的真实宿主机路径：
+
+| 字段 | 必填 | 规则 |
+| --- | --- | --- |
+| `kind` | 是 | `volume` / `network` / `bind_path` |
+| `name` | 是 | 逻辑名，`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$`；`takeover.preserve_shared_resources` 引用这个名称 |
+| `path` | `bind_path` 必填 | 宿主机绝对路径，规范化、不能是 `/`、不能含 `..`；`volume`/`network` 禁止该字段 |
+| `protection` | 是 | 固定 `preserve`；升级、回滚和垃圾回收都不得删除 |
+
+数组最多 32 项，名称必须唯一。`bind_path` 的 `name` 不再承担路径含义，执行器使用 `path` 映射真实路径。示例：
+
+```json
+"shared_resources": [
+  {"kind": "volume", "name": "shared-data", "protection": "preserve"},
+  {"kind": "bind_path", "name": "demo-single-config", "path": "/srv/demo-single/config", "protection": "preserve"}
+]
+```
+
 ## 单容器载荷
 
 | 字段 | 必填 | 规则 |
 | --- | --- | --- |
-| `image` | 是 | `repository` 不含 tag，`digest` 为 `sha256:<64 位小写十六进制>`；可选 `platform` |
+| `image` | 是 | `repository` 不含 tag，`digest` 为 `sha256:<64 位小写十六进制>`；可选 `platform`，其架构必须属于 `compatibility.arch` |
 | `command` | 否 | 非空字符串数组；覆盖镜像 ENTRYPOINT |
 | `args` | 否 | 字符串数组；覆盖镜像 CMD |
 | `env` | 否 | 数组；每项 `name` + 恰好一个 `value` 或 `secret_ref`；`secret_ref` 必须在 `secrets[]` 声明 |
 | `ports` | 否 | `host_port`、`container_port`、`protocol` 必填；`host_ip` 默认 `127.0.0.1` |
-| `mounts` | 否 | `type` 为 `bind`/`volume`，`source`、`target`、`read_only` 必填；bind 源和容器目标必须是绝对路径，规范化且不含 `..`；源和目标都不能是 `/` |
-| `network` | 是 | `mode` 为 `bridge`/`host`/`none`；`name` 可选 |
-| `restart_policy` | 是 | `name` 为 `no`/`on-failure`/`always`/`unless-stopped`；`max_retries` 可选 |
+| `mounts` | 否 | `type` 为 `bind`/`volume`，`source`、`target`、`read_only` 必填；bind 源必须命中[bind mount 安全边界](#bind-mount-安全边界)；容器目标必须是绝对路径、规范化、不含 `..` 且不能是 `/` |
+| `network` | 是 | `mode` 为 `bridge`/`host`/`none`；`bridge` 可带 `name`；`host`/`none` 禁止 `name`，且 `container.ports` 必须为空 |
+| `restart_policy` | 是 | `name` 为 `no`/`on-failure`/`always`/`unless-stopped`；`on-failure` 必须显式给出 `max_retries`（1～10），其他策略禁止该字段，避免“无限重试”歧义 |
 | `resources` | 是 | 整数单位：`cpu_millicores`、`memory_bytes`、`pids_limit`，不允许浮点 |
 | `stop_grace_period_seconds` | 否 | 默认 10 秒 |
+
+数组/对象上限（防止预认证阶段解析无界输入）：
+
+| 字段 | 上限 | 字段 | 上限 |
+| --- | --- | --- | --- |
+| `container.command` | 32 | `container.args` | 128 |
+| `container.env` | 128 | `container.ports` | 64 |
+| `container.mounts` | 64 | `compose.services` | 32 |
+| `compose.env_files` | 32 | `compose.profiles` | 8 |
+| `config.files` | 128 | `secrets` | 64 |
+| `shared_resources` | 32 | `ownership.labels` | 16 |
+| `takeover.existing_services` | 64 | `takeover.preserve_shared_resources` | 32 |
+| `health.check.command` | 32 | `apply_policy.reload.command` | 32 |
+
+单份 `manifest.json` 的预解析大小上限为 **1 MiB（1,048,576 字节）**；校验器在读入 JSON 前检查文件大小，超过即拒绝，避免在验签前完整解析任意大输入。
+
+### Bind mount 安全边界
+
+Bind mount 源使用固定 allowlist，发布清单不能自行扩大：
+
+| 源路径 | 读写 | 规则 |
+| --- | --- | --- |
+| `/etc/dockroll/apps/<app_id>/...` | 只读 | `read_only` 必须为 `true`；用于配置挂载 |
+| `/var/lib/dockroll/apps/<app_id>/...` | 可读写 | 应用数据目录 |
+| `/srv/<app_id>/...` | 可读写 | 应用数据目录 |
+| `/opt/<app_id>/...` | 可读写 | 应用数据目录 |
+
+`<app_id>` 必须是当前 manifest 的 `app_id`，不能借用其他应用目录。以下路径不在 allowlist 中，必须拒绝：
+
+- `/var/run/docker.sock`（Docker socket，禁止挂载；执行器应使用 Docker SDK）
+- `/etc`、`/var/run`、`/proc`、`/sys`、`/dev`、`/boot`
+- `/usr`、`/bin`、`/sbin`、`/lib`、`/lib64`、`/root`、`/home`
+- `/var/lib/docker`、`/var/lib/containerd`
+
+schema 用 `$defs.bind_source` 表达字符串层 allowlist；校验器再检查 `<app_id>` 归属、配置挂载只读、Docker socket 和敏感路径。M1 还必须在宿主机上对路径做 `realpath` 后再校验，防止符号链接把允许路径指向 `/etc` 或其他应用目录；仅做字符串前缀判断不够。
+
+Compose 文件中的 bind mount 不会被当前 manifest 校验器解析；M1 预检查必须对 `compose config` 输出的每个 bind source 套用同一策略。`shared_resources.bind_path` 是保护声明，不是挂载声明；若它同时作为 bind source 使用，也受本策略约束。
 
 ## Compose 载荷
 
@@ -160,7 +217,7 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `services` | 是 | 非空数组，每项 `name`（Compose service 名）和 `image`（digest 固定）；`required` 默认 `true` |
 | `profiles` | 否 | 字符串数组；默认空数组；若使用 profile 必须在这里显式声明，不能假设默认激活 |
 
-`compose.services[]` 与 `compose.yaml` 必须表达同一个服务集合和镜像 digest；本页的校验器只验证 manifest 侧和文件哈希，**Compose 文件语义解析、字段子集和 `compose config` 校验属于 Story 4/M1 预检查**。Compose 文件中的镜像也必须按 digest 固定，不能用 tag。
+`compose.services[]` 与 `compose.yaml` 必须表达同一个服务集合和镜像 digest；每个 service 的 `image.platform` 若声明，也必须属于 `compatibility.arch`；本页的校验器只验证 manifest 侧和文件哈希，**Compose 文件语义解析、字段子集和 `compose config` 校验属于 Story 4/M1 预检查**。Compose 文件中的镜像也必须按 digest 固定，不能用 tag。
 
 ## 配置载荷
 
@@ -182,12 +239,12 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | --- | --- | --- |
 | `name` | 是 | 逻辑名称；供 `env[].secret_ref` 引用；同名重复被拒绝 |
 | `provider` | 是 | `file` / `env` / `docker_secret` |
-| `ref` | 是 | `file` 必须是绝对受管路径；`env` 必须是大写环境变量名；`docker_secret` 必须是合法 Docker secret 名 |
+| `ref` | 是 | `file` 必须位于 `/run/dockroll-secrets/`；`env` 必须是大写环境变量名；`docker_secret` 必须是合法 Docker secret 名 |
 
 违规示例（均被拒绝）：
 
 ```json
-{"secrets": [{"name": "DB_PASSWORD", "provider": "file", "ref": "/run/secrets/db_password", "value": "s3cr3t"}]}
+{"secrets": [{"name": "DB_PASSWORD", "provider": "file", "ref": "/run/dockroll-secrets/db_password", "value": "s3cr3t"}]}
 ```
 
 错误：`$.secrets[0].value: inline secret value is forbidden; declare a controlled ref instead [secret.inline]`。
@@ -218,9 +275,20 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `tcp` | `port` | 可选 `service` |
 | `command` | `command`（非空数组） | 可选 `service` |
 
-公共字段：`interval_seconds`（1～300）、`timeout_seconds`（1～120）、`retries`（1～10）、`startup_grace_seconds`（0～600）、`observation_window_seconds`（10～3600）、`success_criteria`（`all_services_healthy` / `primary_service_healthy`）。Compose 多服务使用 `primary_service_healthy` 时必须显式给出 `check.service`。
+公共字段：`interval_seconds`（1～300）、`timeout_seconds`（1～120，且必须小于 `interval_seconds`）、`retries`（1～10）、`startup_grace_seconds`（0～600）、`observation_window_seconds`（10～3600）、`success_criteria`（`all_services_healthy` / `primary_service_healthy`）。Compose 多服务使用 `primary_service_healthy` 时必须显式给出 `check.service`。
+
+`health.check.port` 表示**容器内端口**，从应用网络内部探测，不要求该端口已发布到宿主机。`observation_window_seconds` 是健康观察时间；`rollback.deadline_seconds` 从观察判定失败后开始计时，不包含观察窗口，因此两者不强制大小关系，但总恢复时间应按设备 RTO 单独核算。
 
 只有健康检查在观察窗口内持续满足条件，才允许提交成功；失败进入回滚。检查命令由应用方提供，校验器只校验结构和引用关系。
+
+## 时间戳语义
+
+`created_at` 和 `signature.signed_at` 的 schema pattern 只保证形状；校验器还会：
+
+- 用 UTC 日历解析，拒绝 `2026-13-45T99:99:99Z` 这类“格式对但日期非法”的值；
+- 要求 `signed_at >= created_at`，防止签名时间早于清单创建时间。
+
+重放防护（签名时效、nonce、设备时钟）仍由安全设计定义，不在本层实现。
 
 ## 配置生效策略
 
@@ -257,7 +325,7 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `canonicalization` | 是 | 固定 `RFC8785` |
 | `signature` | 是 | Base64 编码签名值；Ed25519 固定 64 字节 |
 
-签名对象是**删除 `signature.signature` 后的 manifest 规范化字节**；`algorithm`、`key_id`、`signed_at`、`canonicalization` 都在签名保护范围内。规范化采用 RFC 8785 JCS 的受限子集：只允许对象、数组、字符串、整数、布尔和 null，禁止浮点数（本 schema 的所有数值字段都是整数），保证跨实现字节稳定。签名者对删除 `signature.signature` 后的规范化字节签名；校验器输出的 `manifest_digest=sha256:<…>` 是这些字节的 SHA-256，用于引用和比对，不是另行签名的对象。
+签名对象是**删除 `signature.signature` 后的 manifest 规范化字节**；`algorithm`、`key_id`、`signed_at`、`canonicalization` 都在签名保护范围内。规范化采用 RFC 8785 JCS 的受限子集：只允许对象、数组、字符串、整数、布尔和 null，禁止浮点数（本 schema 的所有数值字段都是整数），对象键按 UTF-16 code unit 排序（与 RFC 8785 一致）。`ownership.labels` 的键进一步限制为 ASCII，避免 Docker label 格式和跨语言排序差异。签名者对删除 `signature.signature` 后的规范化字节签名；校验器输出的 `manifest_digest=sha256:<…>` 是这些字节的 SHA-256，用于引用和比对，不是另行签名的对象。
 
 本 Story 只冻结信封和规范化规则；签名信任根、公钥预置/轮换/过期、重放防护由安全设计定义。`--trusted-key` 仅用于测试样例验证，样例公钥是 **test fixture key，不是生产信任根**。生产发布不得使用样例密钥。
 
