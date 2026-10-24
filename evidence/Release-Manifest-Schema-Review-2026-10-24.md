@@ -21,7 +21,7 @@ area: ota
 | --- | --- |
 | 评审对象 | [manifest.json v1.0 契约](../technical/Release-Manifest-Schema-v1.md)、[JSON Schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[校验器](../../verification/release-schema-2026-10-24/validate_manifest.py)、合法/非法样例 |
 | 评审日期 | 2026-10-24 |
-| 评审方式 | 对照 [Story 验收标准](../stories/Story-Release-Manifest-Schema.md) 逐项核查；运行 `./run-validation.sh` 复核 3 个合法样例、27 个非法样例、超大 manifest 拒绝和 schema 自检 |
+| 评审方式 | 对照 [Story 验收标准](../stories/Story-Release-Manifest-Schema.md) 逐项核查；运行 `./run-validation.sh` 复核 3 个合法样例、32 个非法样例、超大 manifest 拒绝和 schema 自检 |
 | 评审执行 | Agent Engineer（本对话 Codex，作者自查） |
 | Owner / 最终验收 | Seeker32；M0 全量验收与里程碑目标仍由[M0 证据评审与基线冻结](../stories/Story-Baseline-Review.md)判定 |
 | 验证证据 | [发布清单 Schema 验证记录（2026-10-24）](Release-Manifest-Schema-2026-10-24.md)、[完整输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) |
@@ -38,7 +38,7 @@ area: ota
 | 3 | 镜像按 digest 固定、配置文件按哈希和大小校验、密钥只允许受控引用且禁止内联；给出违规示例 | [镜像/制品规则](../technical/Release-Manifest-Schema-v1.md#镜像制品与哈希规则)、[密钥规则](../technical/Release-Manifest-Schema-v1.md#密钥与内联禁止)、非法样例 #2/#3/#4/#6/#9 | 通过：三类违规均有样例且被拒绝，错误含路径和原因 |
 | 4 | appId 与 Compose project name 映射、资源归属字段/约束、存量接管和服务增删所需清单信息 | [资源归属](../technical/Release-Manifest-Schema-v1.md#资源归属与映射)、[接管与增删](../technical/Release-Manifest-Schema-v1.md#存量接管与服务增删)、Compose 合法样例、#8 | 通过：固定映射和三个归属 label 由 schema+语义强制；`takeover.existingServices` 与目标 `compose.services` 可计算增删；`sharedResources` 保护共享资源 |
 | 5 | 提供 JSON Schema 和一条机器可执行校验命令；合法/非法样例返回字段路径和原因 | [schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[命令](../technical/Release-Manifest-Schema-v1.md#文件布局与命令)、[输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) | 通过：`./run-validation.sh` 与单文件命令可用；非法输出均为 `$...: reason [rule]`；退出码 1 |
-| 6 | 非法样例至少覆盖缺失必填、镜像未按 digest 固定、哈希或大小不符、未知字段、内联密钥，且均被拒绝 | [非法样例表](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 通过：27 类非法样例全部拒绝，其中 #1/#2/#3/#4/#5/#6 对应最低要求，另补充版本、映射、密钥引用、配置根/权限、重复服务、时间戳、上限和跨字段一致性 |
+| 6 | 非法样例至少覆盖缺失必填、镜像未按 digest 固定、哈希或大小不符、未知字段、内联密钥，且均被拒绝 | [非法样例表](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 通过：32 类非法样例全部拒绝，其中 #1/#2/#3/#4/#5/#6 对应最低要求，另补充版本、映射、密钥引用、配置根/权限、重复服务、时间戳、上限和跨字段一致性 |
 | 7 | schema 与规则完成评审，评审记录和样例链接到 M0 证据索引 | 本记录；[M0 证据索引](M0-Evidence-Index.md) | 通过：本记录、技术文档、schema、样例和验证输出已登记到证据索引；M0 目标状态保持未完成 |
 
 ## 评审决策
@@ -72,6 +72,23 @@ area: ota
 
 复审后结论保持 **技术评审通过（有条件）**；以上整改不改变 M0 里程碑目标状态，仍由 M0 证据评审汇总判定。
 
+## 2026-10-24 第二轮复审整改
+
+第二轮反馈的 8 项问题已逐项处理：
+
+| # | 反馈 | 核实结论 | 整改 | 验证 |
+| --- | --- | --- | --- | --- |
+| R1 | 任一 schema 错误跳过全部语义检查，一次只暴露一类错 | 成立 | 移除 `if not schema_errors` 短路；语义检查始终运行，单条 `semantic.internal-error` 兜底，避免异常中断整个结果 | #28；`aggregate-errors` 同时输出 `health` 缺失和 `sha256 mismatch` |
+| R2 | `hostIp` pattern 接受 `:::::`、`1.2.3` 等垃圾串 | 成立 | 保留 schema pattern，校验器增加 `ipaddress.ip_address` 语义校验；`hostIp` 改为必填，删除隐式默认值 | #29 |
+| R3 | `expectedStatus` 只支持单值 | 成立 | 支持 100～599 整数或 `2xx`/`3xx`/`4xx`/`5xx` 类；合法样例使用 `2xx` | #30 |
+| R4 | `sharedResources` 同名不同 kind 可共存，按 name 引用有歧义 | 成立（schema 无法表达跨项唯一，原语义层已拒绝但 schema 未体现） | `name` 明确为跨 kind 全局唯一；语义层去重并加说明 | #31 |
+| R5 | `targetPath` 之间的前缀冲突不查 | 成立 | 任意两个 target 不能互为文件前缀（文件不能同时是目录） | #32 |
+| R6 | `networkName` 被 volume source 复用，命名误导 | 成立 | 新增 `$defs.volumeName`，volume source 使用该定义；`networkName` 只用于 network.name | schema 自检；合法样例 |
+| R7 | schema `default` 只是注释，跨实现默认值可能分叉 | 成立 | 删除全部 `default` 注解；`hostIp`、`stopGracePeriodSeconds`、`compose.services[].required` 改为显式必填；空数组/缺省块语义写入文档 | schema 无 `default`；合法样例、#29 |
+| R8 | `requirements.txt` 依赖偏旧 | 成立 | 升级并在 venv 实测 `jsonschema==4.26.0`、`cryptography==50.0.2` | 完整回归通过；输出记录 jsonschema 4.26.0 / cryptography 50.0.2 |
+
+第二轮后结论仍为 **技术评审通过（有条件）**，遗留事项和 M0 目标状态不变。
+
 ## 遗留事项与门禁
 
 | ID | 事项 | Owner | 门禁/期限 | 对本次结论的影响 |
@@ -85,7 +102,7 @@ area: ota
 
 ## 结论
 
-- 7 项验收标准均有可复核证据；27 个非法样例和超大 manifest 全部按预期拒绝并返回字段路径。
+- 7 项验收标准均有可复核证据；32 个非法样例和超大 manifest 全部按预期拒绝并返回字段路径。
 - 本记录将 Story 状态更新为 `done`，完成日期 2026-10-24；该状态表示 Story 交付物完成并通过 Story 级技术评审。
 - 遗留事项 O1～O5 均已分配 owner 和门禁，不影响 manifest v1.0 作为 M0 发布契约；其中 O1、O2 分别由安全设计 Story 和 Story 4 承接。
 - M0 的 `ota-m0-release-contract` 目标仍保持 `done: false`，等待 [M0 证据评审](../stories/Story-Baseline-Review.md) 汇总判定；本记录不能替代 M0 评审。

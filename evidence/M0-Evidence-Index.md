@@ -15,12 +15,12 @@ area: ota
 
 # M0 证据索引
 
-本索引汇总设备基线、运行时兼容性和发布清单契约 Story 的交付、确认记录及证据。2026-10-23 设备基线 Story 已按用户确认的本机 WSL 阶段范围完成；2026-10-24 兼容性 Story 完成命令、配置子集、超时取消和 SDK 验证，发布清单 Schema Story 完成 schema v1.0、校验器和 3 个合法/27 个非法样例。M0 全量验收映射及正式评审由[M0 证据评审与基线冻结](../stories/Story-Baseline-Review.md)承接。本索引仍为草稿，不代表 M0 通过评审。
+本索引汇总设备基线、运行时兼容性和发布清单契约 Story 的交付、确认记录及证据。2026-10-23 设备基线 Story 已按用户确认的本机 WSL 阶段范围完成；2026-10-24 兼容性 Story 完成命令、配置子集、超时取消和 SDK 验证，发布清单 Schema Story 完成 schema v1.0、校验器和 3 个合法/32 个非法样例。M0 全量验收映射及正式评审由[M0 证据评审与基线冻结](../stories/Story-Baseline-Review.md)承接。本索引仍为草稿，不代表 M0 通过评审。
 
 | M0 目标 | 当前证据 | 状态与后续工作 |
 | --- | --- | --- |
 | ota-m0-device-baseline | [设备与支持范围基线](../technical/Device-Support-Baseline.md)、[存量盘点](../technical/Existing-Deployment-Inventory.md)、[WSL 环境及基础验证](WSL-Ubuntu-24.04-Baseline-2026-10-23.md)、[本机容器扫描](Local-Container-Inventory-2026-10-23.md)、[运行时兼容性支持矩阵](../technical/Compatibility-Matrix.md)、[兼容性验证记录](Compatibility-Matrix-2026-10-24.md) | 设备基线与兼容性 Story 均已完成；M0 本目标仍由证据评审 Story 汇总判定，当前保持未完成 |
-| ota-m0-release-contract | [发布清单 Schema v1.0 规则](../technical/Release-Manifest-Schema-v1.md)、[JSON Schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[校验器](../../verification/release-schema-2026-10-24/validate_manifest.py)、[验证记录](Release-Manifest-Schema-2026-10-24.md)、[评审记录](Release-Manifest-Schema-Review-2026-10-24.md) | 发布清单 Schema Story 已完成；三类合法样例通过、27 类非法样例被拒绝。三类完整参考发布包由 Story 4 交付，M0 本目标仍保持未完成 |
+| ota-m0-release-contract | [发布清单 Schema v1.0 规则](../technical/Release-Manifest-Schema-v1.md)、[JSON Schema](../../verification/release-schema-2026-10-24/manifest.schema.json)、[校验器](../../verification/release-schema-2026-10-24/validate_manifest.py)、[验证记录](Release-Manifest-Schema-2026-10-24.md)、[评审记录](Release-Manifest-Schema-Review-2026-10-24.md) | 发布清单 Schema Story 已完成；三类合法样例通过、32 类非法样例被拒绝。三类完整参考发布包由 Story 4 交付，M0 本目标仍保持未完成 |
 | ota-m0-recovery-design | 尚未登记证据 | 待对应 Story 交付与评审 |
 
 ## 设备基线 Story 验收映射
@@ -60,7 +60,7 @@ area: ota
 | 必填/可选、枚举、默认值、未知字段与版本演进 | [字段表](../technical/Release-Manifest-Schema-v1.md#顶层字段)、[默认值与演进](../technical/Release-Manifest-Schema-v1.md#未知字段默认值与版本演进) | 完成：未知字段全局拒绝；major/minor 规则和旧设备拒绝更高 minor 的语义已冻结 |
 | 镜像 digest、文件哈希/大小、密钥引用与内联禁止 | [镜像/制品规则](../technical/Release-Manifest-Schema-v1.md#镜像制品与哈希规则)、[密钥规则](../technical/Release-Manifest-Schema-v1.md#密钥与内联禁止)、[非法样例](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 完成：tag 镜像、哈希/大小不符、内联密钥和未声明 `secretRef` 均被拒绝 |
 | appId/project name 映射、资源归属、存量接管、服务增删 | [资源归属](../technical/Release-Manifest-Schema-v1.md#资源归属与映射)、[接管与增删](../technical/Release-Manifest-Schema-v1.md#存量接管与服务增删) | 完成：固定映射、三个归属 label、`takeover.existingServices` 和目标服务集合已定义；Compose 样例演示接管与新增服务 |
-| JSON Schema + 机器校验命令 + 路径/原因错误 | [验证记录与输出](Release-Manifest-Schema-2026-10-24.md)、[完整输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) | 完成：schema 自检通过；3 个合法样例通过；27 个非法样例退出码 1，输出含 `$.` 路径和原因 |
+| JSON Schema + 机器校验命令 + 路径/原因错误 | [验证记录与输出](Release-Manifest-Schema-2026-10-24.md)、[完整输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) | 完成：schema 自检通过；3 个合法样例通过；32 个非法样例退出码 1，输出含 `$.` 路径和原因 |
 | 最低非法样例集（缺失必填/digest/哈希或大小/未知字段/内联密钥） | [非法样例表](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 完成：最低 6 类全覆盖，另补充版本、映射、密钥引用、配置根/权限、重复服务 |
 | schema 与规则评审、记录和样例进入 M0 证据索引 | [评审记录](Release-Manifest-Schema-Review-2026-10-24.md)、本索引 | 完成：技术评审通过（有条件），遗留项有 owner 和门禁；M0 目标仍待 Story 4 与证据评审汇总 |
 
@@ -71,7 +71,7 @@ area: ota
 - Compose 5.0.1/5.6.0/5.6.1 × amd64/arm64 的 6 个组合各 41/41 项检查通过；arm64 仅为模拟 CLI，原生 arm64 未验证。
 - 配置子集、profiles/deploy 字段行为、未知字段拒绝、3 秒超时 kill/SIGINT 和 Go SDK API 协商均已取得记录。
 - 已扫描本机全部容器并记录 1 个 backend Compose 栈候选、4 个停止容器的镜像/资源/挂载/网络/端口信息。
-- 发布清单 v1.0：schema 自检通过；单容器/Compose/配置 3 个合法样例通过，27 个非法样例被拒绝，错误均含字段路径和原因；样例签名使用非信任的 test fixture 密钥。
+- 发布清单 v1.0：schema 自检通过；单容器/Compose/配置 3 个合法样例通过，32 个非法样例被拒绝，错误均含字段路径和原因；样例签名使用非信任的 test fixture 密钥。
 - 真实设备、原生 arm64、Debian、Supervisor、升级/回滚及停机/RTO 均不能据本机验证认定通过。
 
 ## 当前交付结论

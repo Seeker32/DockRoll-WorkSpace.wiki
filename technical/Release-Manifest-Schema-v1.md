@@ -23,10 +23,10 @@ area: ota
 | --- | --- |
 | JSON Schema（Draft 2020-12） | [manifest.schema.json](../../verification/release-schema-2026-10-24/manifest.schema.json) |
 | 校验器（结构 + 语义规则） | [validate_manifest.py](../../verification/release-schema-2026-10-24/validate_manifest.py) |
-| Python 依赖 | [requirements.txt](../../verification/release-schema-2026-10-24/requirements.txt)（jsonschema 4.10.3、cryptography 41.0.7） |
+| Python 依赖 | [requirements.txt](../../verification/release-schema-2026-10-24/requirements.txt)（jsonschema 4.26.0、cryptography 50.0.2） |
 | 一键回归命令 | [run-validation.sh](../../verification/release-schema-2026-10-24/run-validation.sh) |
 | 合法样例（三类） | [samples/valid](../../verification/release-schema-2026-10-24/samples/valid/) |
-| 非法样例（27 类） | [samples/invalid](../../verification/release-schema-2026-10-24/samples/invalid/) |
+| 非法样例（32 类） | [samples/invalid](../../verification/release-schema-2026-10-24/samples/invalid/) |
 | 完整校验输出 | [validation-2026-10-24.txt](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) |
 | 评审记录 | [发布清单 Schema v1.0 评审记录](../evidence/Release-Manifest-Schema-Review-2026-10-24.md) |
 | Story | [发布清单 schema v1 与校验](../stories/Story-Release-Manifest-Schema.md) |
@@ -73,7 +73,7 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 ./run-validation.sh                                                        # 全部样例回归
 ```
 
-校验器退出码：`0` 全部通过；`1` 至少一个 manifest 被拒绝；`2` 参数、schema 文件或可信公钥无法加载。每条错误格式为 `$.字段路径: 原因 [规则 ID]`，便于日志定位和回归断言。
+校验器退出码：`0` 全部通过；`1` 至少一个 manifest 被拒绝；`2` 参数、schema 文件或可信公钥无法加载。每条错误格式为 `$.字段路径: 原因 [规则 ID]`，便于日志定位和回归断言；同一文件可同时输出 schema 和语义错误。
 
 样例中的镜像 digest 是固定测试值，只用于结构和签名流程校验，不对应可拉取镜像；生产 manifest 必须填写 registry 中的真实 digest。
 
@@ -154,7 +154,7 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `path` | `bind_path` 必填 | 宿主机绝对路径，规范化、不能是 `/`、不能含 `..`；`volume`/`network` 禁止该字段 |
 | `protection` | 是 | 固定 `preserve`；升级、回滚和垃圾回收都不得删除 |
 
-数组最多 32 项，名称必须唯一。`bind_path` 的 `name` 不再承担路径含义，执行器使用 `path` 映射真实路径。示例：
+数组最多 32 项；`name` 必须在所有 kind 之间**全局唯一**，否则 `takeover.preserveSharedResources` 按 name 引用会有歧义。`bind_path` 的 `name` 不再承担路径含义，执行器使用 `path` 映射真实路径。示例：
 
 ```json
 "sharedResources": [
@@ -171,12 +171,14 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `command` | 否 | 非空字符串数组；覆盖镜像 ENTRYPOINT |
 | `args` | 否 | 字符串数组；覆盖镜像 CMD |
 | `env` | 否 | 数组；每项 `name` + 恰好一个 `value` 或 `secretRef`；`secretRef` 必须在 `secrets[]` 声明 |
-| `ports` | 否 | `hostPort`、`containerPort`、`protocol` 必填；`hostIp` 默认 `127.0.0.1` |
+| `ports` | 否 | `hostIp`、`hostPort`、`containerPort`、`protocol` 必填；`hostIp` 必须是合法 IPv4/IPv6，不再有隐式默认值 |
 | `mounts` | 否 | `type` 为 `bind`/`volume`，`source`、`target`、`readOnly` 必填；bind 源必须命中[bind mount 安全边界](#bind-mount-安全边界)；容器目标必须是绝对路径、规范化、不含 `..` 且不能是 `/` |
 | `network` | 是 | `mode` 为 `bridge`/`host`/`none`；`bridge` 可带 `name`；`host`/`none` 禁止 `name`，且 `container.ports` 必须为空 |
 | `restartPolicy` | 是 | `name` 为 `no`/`on-failure`/`always`/`unless-stopped`；`on-failure` 必须显式给出 `maxRetries`（1～10），其他策略禁止该字段，避免“无限重试”歧义 |
 | `resources` | 是 | 整数单位：`cpuMillicores`、`memoryBytes`、`pidsLimit`，不允许浮点 |
-| `stopGracePeriodSeconds` | 否 | 默认 10 秒 |
+| `stopGracePeriodSeconds` | 是 | 显式给出 1～300 秒；不再使用 schema default |
+
+`volume` 的 source 使用 `$defs.volumeName`，`network.name` 使用 `$defs.networkName`；两者不再复用同一个定义，避免“volume source 叫 networkName”的误导。
 
 数组/对象上限（防止预认证阶段解析无界输入）：
 
@@ -192,6 +194,8 @@ python3 validate_manifest.py samples/invalid/inline-secret/manifest.json   # 退
 | `health.check.command` | 32 | `applyPolicy.reload.command` | 32 |
 
 单份 `manifest.json` 的预解析大小上限为 **1 MiB（1,048,576 字节）**；校验器在读入 JSON 前检查文件大小，超过即拒绝，避免在验签前完整解析任意大输入。
+
+校验器现在会**同时报告 schema 错误和语义错误**：即使缺少必填字段，仍会继续检查哈希、密钥、挂载、时间戳等独立规则，避免一次只暴露一类问题。
 
 ### Bind mount 安全边界
 
@@ -221,7 +225,7 @@ Compose 文件中的 bind mount 不会被当前 manifest 校验器解析；M1 �
 | --- | --- | --- |
 | `file` | 是 | 制品对象：相对 `path`、`sha256`、`sizeBytes`；校验器检查文件存在、大小和哈希 |
 | `envFiles` | 否 | 制品数组；默认空数组 |
-| `services` | 是 | 非空数组，每项 `name`（Compose service 名）和 `image`（digest 固定）；`required` 默认 `true` |
+| `services` | 是 | 非空数组，每项 `name`（Compose service 名）、`image`（digest 固定）和 `required`（布尔，显式必填）；不再使用 schema default |
 | `profiles` | 否 | 字符串数组；默认空数组；若使用 profile 必须在这里显式声明，不能假设默认激活 |
 
 `compose.services[]` 与 `compose.yaml` 必须表达同一个服务集合和镜像 digest；每个 service 的 `image.platform` 若声明，也必须属于 `compatibility.arch`；本页的校验器只验证 manifest 侧和文件哈希，**Compose 文件语义解析、字段子集和 `compose config` 校验属于 Story 4/M1 预检查**。Compose 文件中的镜像也必须按 digest 固定，不能用 tag。
@@ -232,7 +236,7 @@ Compose 文件中的 bind mount 不会被当前 manifest 校验器解析；M1 �
 | --- | --- | --- |
 | `files` | 是 | 非空数组；每项包含 `source` 制品、`targetPath`、`mode`、`uid`、`gid` |
 | `source` | 是 | 相对路径 + `sha256` + `sizeBytes`；文件内容不内联 |
-| `targetPath` | 是 | 绝对路径，必须位于 `/etc/dockroll/apps/<appId>/` 下，规范化且不含 `..` |
+| `targetPath` | 是 | 绝对路径，必须位于 `/etc/dockroll/apps/<appId>/` 下，规范化且不含 `..`；任意两个 `targetPath` 不能互为文件前缀 |
 | `mode` | 是 | 四位八进制字符串（如 `0640`）；拒绝 world-writable（其他用户可写） |
 | `uid` / `gid` | 是 | 非负整数；落盘时按此设置属主 |
 
@@ -278,13 +282,13 @@ Compose 文件中的 bind mount 不会被当前 manifest 校验器解析；M1 �
 
 | 类型 | 必填字段 | 说明 |
 | --- | --- | --- |
-| `http` | `path`、`port`、`scheme`、`expectedStatus` | 可选 `service`，仅 Compose 使用 |
+| `http` | `path`、`port`、`scheme`、`expectedStatus` | `expectedStatus` 可填 100～599 的整数或 `2xx`/`3xx`/`4xx`/`5xx` 类；可选 `service`，仅 Compose 使用 |
 | `tcp` | `port` | 可选 `service` |
 | `command` | `command`（非空数组） | 可选 `service` |
 
 公共字段：`intervalSeconds`（1～300）、`timeoutSeconds`（1～120，且必须小于 `intervalSeconds`）、`retries`（1～10）、`startupGraceSeconds`（0～600）、`observationWindowSeconds`（10～3600）、`successCriteria`（`all_services_healthy` / `primary_service_healthy`）。Compose 多服务使用 `primary_service_healthy` 时必须显式给出 `check.service`。
 
-`health.check.port` 表示**容器内端口**，从应用网络内部探测，不要求该端口已发布到宿主机。`observationWindowSeconds` 是健康观察时间；`rollback.deadlineSeconds` 从观察判定失败后开始计时，不包含观察窗口，因此两者不强制大小关系，但总恢复时间应按设备 RTO 单独核算。
+`health.check.port` 表示**容器内端口**，从应用网络内部探测，不要求该端口已发布到宿主机；`expectedStatus` 支持 `204` 这类精确值和 `2xx` 类匹配。`observationWindowSeconds` 是健康观察时间；`rollback.deadlineSeconds` 从观察判定失败后开始计时，不包含观察窗口，因此两者不强制大小关系，但总恢复时间应按设备 RTO 单独核算。
 
 只有健康检查在观察窗口内持续满足条件，才允许提交成功；失败进入回滚。检查命令由应用方提供，校验器只校验结构和引用关系。
 
@@ -342,13 +346,15 @@ Compose 文件中的 bind mount 不会被当前 manifest 校验器解析；M1 �
 
 默认值汇总：
 
-| 字段 | 默认值 |
+Schema **不再声明 `default` 注解**，避免 Agent 各自实现默认值导致分叉：
+
+| 字段 | 缺省语义 |
 | --- | --- |
-| `takeover.mode` | `none`（缺省 `takeover` 块时） |
-| `compose.services[].required` | `true` |
-| `compose.envFiles` / `compose.profiles` / `secrets` | `[]` |
-| `container.ports[].hostIp` | `127.0.0.1` |
-| `container.stopGracePeriodSeconds` | `10` |
+| `takeover` | 整个块缺省等价于 `mode: none`；出现块时 `mode` 必填 |
+| `compose.services[].required` | 必填布尔，不再有隐式 `true` |
+| `container.ports[].hostIp` | 必填，必须是合法 IPv4/IPv6 |
+| `container.stopGracePeriodSeconds` | 必填整数 |
+| `compose.envFiles` / `compose.profiles` / `secrets` | 缺省按空数组处理；数组本身不写 `default` |
 | `sharedResources` / `metadata` | 缺省不存在 |
 
 版本演进规则：

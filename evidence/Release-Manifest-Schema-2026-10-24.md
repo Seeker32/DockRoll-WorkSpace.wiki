@@ -3,7 +3,7 @@ schema_version: 1
 id: ota-release-manifest-schema-20261024
 type: evidence
 title: 发布清单 Schema 验证记录（2026-10-24）
-summary: 记录 manifest v1.0 的 JSON Schema 自检、3 个合法样例与 27 个非法样例的字段路径级校验结果、签名样例和文件哈希。
+summary: 记录 manifest v1.0 的 JSON Schema 自检、3 个合法样例与 32 个非法样例的字段路径级校验结果、签名样例和文件哈希。
 status: active
 lang: zh-CN
 owners: [Seeker32]
@@ -17,18 +17,18 @@ area: ota
 
 ## 范围与执行方式
 
-- 执行时间：2026-10-24 18:34:55（Asia/Shanghai），运行脚本 `run-validation.sh`。
+- 执行时间：2026-10-24 20:29:09（Asia/Shanghai），运行脚本 `run-validation.sh`。
 - 执行方：本对话中的 Codex；交付责任人和案例确认人为 Seeker32。
-- 校验对象：[manifest.schema.json](../../verification/release-schema-2026-10-24/manifest.schema.json)（JSON Schema Draft 2020-12）、[validate_manifest.py](../../verification/release-schema-2026-10-24/validate_manifest.py)（结构 + 语义规则）、3 个合法样例和 27 个非法样例。
+- 校验对象：[manifest.schema.json](../../verification/release-schema-2026-10-24/manifest.schema.json)（JSON Schema Draft 2020-12）、[validate_manifest.py](../../verification/release-schema-2026-10-24/validate_manifest.py)（结构 + 语义规则）、3 个合法样例和 32 个非法样例。
 - 执行方式：`python3 validate_manifest.py`；合法样例额外用 test fixture 公钥验证 Ed25519 签名；非法样例断言退出码为 1、输出包含 `$.` 字段路径和指定原因。
-- 环境：Python 3.12.3、jsonschema 4.10.3、cryptography 41.0.7；WSL2 Ubuntu 24.04.4 LTS amd64。
+- 环境：Python 3.12.3、jsonschema 4.26.0、cryptography 50.0.2；WSL2 Ubuntu 24.04.4 LTS amd64。
 - workspace HEAD：`ea2fb18180e3e6cf82c108a6e48577f8c6f05c3a`；本轮 schema 加固（共享资源路径、bind mount 边界、密钥前缀、上限与语义规则）及字段名 camelCase 重命名发生在此提交之后（未提交）。
 - 完整输出：[validation-2026-10-24.txt](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt)；一键复现：[run-validation.sh](../../verification/release-schema-2026-10-24/run-validation.sh)。
 
 ```bash
 cd verification/release-schema-2026-10-24
 ./run-validation.sh
-# 结果：RESULT: PASS (3 valid fixtures accepted, 27 invalid fixtures rejected, oversized manifest rejected)
+# 结果：RESULT: PASS (3 valid fixtures accepted, 32 invalid fixtures rejected, oversized manifest rejected)
 ```
 
 ## 环境与依赖
@@ -37,9 +37,9 @@ cd verification/release-schema-2026-10-24
 | --- | --- |
 | OS / 内核 | Ubuntu 24.04.4 LTS（WSL2），`6.6.114.1-microsoft-standard-WSL2`，x86_64 |
 | Python | 3.12.3 |
-| jsonschema | 4.10.3（Draft 2020-12） |
-| cryptography | 41.0.7（仅用于可选签名验证） |
-| 执行时间 | 2026-10-24 18:34:55 +08:00 |
+| jsonschema | 4.26.0（Draft 2020-12） |
+| cryptography | 50.0.2（仅用于可选签名验证） |
+| 执行时间 | 2026-10-24 20:29:09 +08:00 |
 | 网络/镜像 | 未拉取镜像、未启动容器；只读取本地制品文件；合法样例 digest 是固定测试值，不对应可拉取镜像 |
 
 ## 结果总览
@@ -48,7 +48,8 @@ cd verification/release-schema-2026-10-24
 | --- | --- |
 | JSON Schema 自身合法性（`Draft202012Validator.check_schema`） | 通过 |
 | 合法样例：单容器 / Compose / 配置 | 3/3 通过（schema + 语义 + 签名） |
-| 非法样例：27 类 | 27/27 拒绝，全部包含字段路径和原因 |
+| 非法样例：32 类 | 32/32 拒绝，全部包含字段路径和原因 |
+| schema + 语义聚合 | 同一文件同时输出 schema 和语义错误（`aggregate-errors`） |
 | 超大 manifest（>1 MiB） | 拒绝：`manifest.too-large`（在 JSON 解析前检查） |
 | 非法样例退出码 | 全部为 1 |
 | 非法样例输出字段路径 | 全部包含 `$.` |
@@ -60,11 +61,11 @@ cd verification/release-schema-2026-10-24
 
 | 类型 | Manifest | releaseId / appId | canonical digest | 关键覆盖 |
 | --- | --- | --- | --- | --- |
-| 单容器 | [manifest.json](../../verification/release-schema-2026-10-24/samples/valid/single-container/manifest.json) | `rel-20261024-single-001` / `demo-single` | `sha256:67c1555d…b17f794` | 镜像 digest、command/env、端口、bind mount、network、restart policy、资源限制、受管 secretRef、bind_path 共享资源、健康检查、回滚 |
+| 单容器 | [manifest.json](../../verification/release-schema-2026-10-24/samples/valid/single-container/manifest.json) | `rel-20261024-single-001` / `demo-single` | `sha256:d40004ba…c803b6af` | 镜像 digest、command/env、端口、bind mount、network、restart policy、资源限制、受管 secretRef、bind_path 共享资源、健康检查、回滚 |
 | Compose | [manifest.json](../../verification/release-schema-2026-10-24/samples/valid/compose/manifest.json) / [compose.yaml](../../verification/release-schema-2026-10-24/samples/valid/compose/compose.yaml) | `rel-20261024-compose-002` / `demo-compose` | `sha256:dd9d3e8a…565b27` | 2 服务、adopt_existing 接管、服务新增、共享卷保护、Compose 文件哈希/大小、reload、服务级健康检查 |
 | 配置 | [manifest.json](../../verification/release-schema-2026-10-24/samples/valid/config/manifest.json) / [app.conf](../../verification/release-schema-2026-10-24/samples/valid/config/payload/app.conf) | `rel-20261024-config-003` / `demo-config` | `sha256:8833f75c…bdda6f` | 文件哈希/大小、受管目标路径、0640 权限、uid/gid、reload 命令、command 健康检查 |
 
-合法样例的签名使用 `test-fixture-ed25519-2026` 测试密钥，公钥见 [test-ed25519-public.pem](../../verification/release-schema-2026-10-24/samples/keys/test-ed25519-public.pem)，PEM SHA-256 为 `f41990e46fca5dafde88d8c7ebd80749fde75c841659f35cc14221c8fdceba69`。该密钥**不是生产信任根**，仅用于回归规范化+签名流程；生产信任根由安全设计 Story 负责。
+合法样例的签名使用 `test-fixture-ed25519-2026` 测试密钥，公钥见 [test-ed25519-public.pem](../../verification/release-schema-2026-10-24/samples/keys/test-ed25519-public.pem)，PEM SHA-256 为 `048c6c07950a33b271ff9e8a06cc69904e09640f5f7ce1286bc3b96714c3d4c6`。该密钥**不是生产信任根**，仅用于回归规范化+签名流程；生产信任根由安全设计 Story 负责。
 
 ## 非法样例与拒绝输出
 
@@ -97,8 +98,13 @@ cd verification/release-schema-2026-10-24
 | 25 | [bind-mount-outside-allowlist](../../verification/release-schema-2026-10-24/samples/invalid/bind-mount-outside-allowlist/manifest.json) | bind mount 源为 `/etc/nginx` | `$.container.mounts[0].source: bind mount source is outside the allowlist … [mount.source-not-allowed]` |
 | 26 | [bind-mount-writable-config](../../verification/release-schema-2026-10-24/samples/invalid/bind-mount-writable-config/manifest.json) | 配置目录 bind mount 未设只读 | `$.container.mounts[0].readOnly: configuration bind mounts under /etc/dockroll/apps/<appId>/ must be readOnly [mount.read-only-required]` |
 | 27 | [bind-mount-other-app](../../verification/release-schema-2026-10-24/samples/invalid/bind-mount-other-app/manifest.json) | bind mount 指向其他应用的 `/srv/other-app/...` | `$.container.mounts[0].source: bind source must be under the app-specific root for 'demo-single' [mount.app-id-mismatch]` |
+| 28 | [aggregate-errors](../../verification/release-schema-2026-10-24/samples/invalid/aggregate-errors/manifest.json) | 同时缺 `health` 且配置哈希不符 | `$.health: missing required field 'health' [schema.required]` 与 `$.config.files[0].source.sha256: sha256 mismatch … [artifact.hash-mismatch]` 同时输出 |
+| 29 | [invalid-host-ip](../../verification/release-schema-2026-10-24/samples/invalid/invalid-host-ip/manifest.json) | `hostIp=1.2.3` | `$.container.ports[0].hostIp: hostIp '1.2.3' is not a valid IPv4 or IPv6 address [port.host-ip-invalid]` |
+| 30 | [invalid-expected-status](../../verification/release-schema-2026-10-24/samples/invalid/invalid-expected-status/manifest.json) | `expectedStatus=6xx` | `$.health.check.expectedStatus: expectedStatus '6xx' must be an exact 100-599 code or a class such as 2xx [health.expected-status-invalid]` |
+| 31 | [shared-resource-duplicate-name](../../verification/release-schema-2026-10-24/samples/invalid/shared-resource-duplicate-name/manifest.json) | 同名 shared resource 跨 kind | `$.sharedResources[1].name: duplicate shared resource name 'demo-single-config'; names must be unique across volume/network/bind_path [resource.duplicate]` |
+| 32 | [config-target-prefix-conflict](../../verification/release-schema-2026-10-24/samples/invalid/config-target-prefix-conflict/manifest.json) | 一个 targetPath 是另一个的文件前缀 | `$.config.files[1].targetPath: targetPath '…/app.conf/nested' conflicts with file prefix '…/app.conf' [config.target-prefix-conflict]` |
 
-上表覆盖 schema 层和语义层规则；所有错误都经过路径格式化，嵌套数组下标也能准确定位。另有一条自动生成的超大 manifest（1,050,700 字节）在 JSON 解析前被 `manifest.too-large` 拒绝。
+上表覆盖 schema 层和语义层规则；所有错误都经过路径格式化，嵌套数组下标也能准确定位。另有一条自动生成的超大 manifest（1,050,702 字节）在 JSON 解析前被 `manifest.too-large` 拒绝。
 
 ## 覆盖的规则
 
@@ -119,7 +125,7 @@ cd verification/release-schema-2026-10-24
 | 存量接管与服务增删信息 | `takeover` + `compose.services` + `sharedResources` | Compose 样例（接管 api、新增 worker、保护共享卷）；单容器样例覆盖 `bind_path` + `path`；#14 拒绝相对路径 |
 | 配置目标/权限/属主 | `configFile` + 受管根规则 | 配置样例；#10、#11 拒绝 |
 | 时间戳合法性与顺序 | `parse_timestamp` 语义检查 | #15 非法日期、#16 签名早于创建时间 |
-| 数组/对象上限与预解析大小 | schema `maxItems`/`maxProperties` + 1 MiB 文件上限 | #23；自动生成的 1,050,700 字节 manifest 被 `manifest.too-large` 拒绝 |
+| 数组/对象上限与预解析大小 | schema `maxItems`/`maxProperties` + 1 MiB 文件上限 | #23；自动生成的 1,050,702 字节 manifest 被 `manifest.too-large` 拒绝 |
 | 跨字段一致性 | env 唯一、restart policy、network mode、platform/arch、health timeout | #17～#21 拒绝 |
 | label 键格式与 JCS 排序 | label key ASCII pattern + UTF-16 code unit 排序 | #22；合法样例标签键全部为 ASCII |
 | bind mount 安全边界 | `$defs.bindSource` allowlist + appId/read-only/敏感路径语义 | 合法样例 `/srv/demo-single/config`；#24～#27 拒绝 |
@@ -128,14 +134,14 @@ cd verification/release-schema-2026-10-24
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `manifest.schema.json` | `5228eef6561de7fdd4a9bbbe615fcc32d2d8756334c35f3da6d636d1eb6e9afb` |
-| `validate_manifest.py` | `e83df66a98d47c2e4c8ab26000be025d0d3c741d5e60d3e4637baa3a987b8ba2` |
-| `run-validation.sh` | `d1d21625bd77e09eef57c36af43c92a93c810b24c1624f4b43303f37969ce2b4` |
-| `requirements.txt` | `2fa55f308f237592da39a8f3a6e00755d9cb610698508534f0a8b1c44b5a2994` |
-| `samples/valid/single-container/manifest.json` | `802c3a69e18278869e71aa6d7cf7ed5a82dbbd72c9d4e86a43c000f3855887a9` |
-| `samples/valid/compose/manifest.json` | `734badd9f50f2c22ac44ef9e47e3d6c86448e5b715052384806c0d70d3b197c9` |
-| `samples/valid/config/manifest.json` | `f8ef0a130ddab4c486cb51a4ec63483cfaf10d36e3b36d3a5860d76127e54e52` |
-| `samples/keys/test-ed25519-public.pem` | `f41990e46fca5dafde88d8c7ebd80749fde75c841659f35cc14221c8fdceba69` |
+| `manifest.schema.json` | `913d77557fd519d7c919ef0debbd7cdce8c9cb4311c8ba73c2ce90931fe5bb0b` |
+| `validate_manifest.py` | `1cd764ed91a25f1eaa96162db99afe723189df48615d60b2b03e6f69b42ac065` |
+| `run-validation.sh` | `b5d6096dc96a68b01e5494da0696999979f41e7e5969203aac11faaefcd9470f` |
+| `requirements.txt` | `210e6a3cedb7c9969d61ed6632b1df52c1bdf17dba5453d8585825fd73efd22c` |
+| `samples/valid/single-container/manifest.json` | `d15f45aeb05897f235cfc2713412bccb871d855772f51f44810c8925172611f5` |
+| `samples/valid/compose/manifest.json` | `c29c67cb4837e82cd6384e8c6ee2b65420bb2980fbb18c575d619ab65db5a904` |
+| `samples/valid/config/manifest.json` | `7e2f2214cad8e49e273b031e96a6b59f3b9e32b885c3a776f3cf464ab86a7250` |
+| `samples/keys/test-ed25519-public.pem` | `048c6c07950a33b271ff9e8a06cc69904e09640f5f7ce1286bc3b96714c3d4c6` |
 
 每次运行都会在输出文件的 `## Fixture hashes` 段重新列出全部样例哈希；以该输出为准。
 
