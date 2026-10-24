@@ -58,7 +58,7 @@ Agent 由 systemd 或 Supervisor 管理，按设备实际环境选择，主动�
 | Compose 执行 | Docker Compose CLI 插件，最低版本 v5.0.1 + `os/exec.CommandContext` | 使用 `docker compose`；最低边界验证 v5.0.1，补充验证 v5.6.0；P0 锁定实测组合，参数数组调用、超时后核对真实状态 |
 | 本地状态 | SQLite，候选驱动 `modernc.org/sqlite` | 持久化任务、步骤、版本和恢复记录 |
 | 通信 | `net/http` + HTTPS | 超时、身份验证、重试、幂等上报 |
-| 日志 | `log/slog` + journald | 携带 task_id、release_id、app_id，敏感信息脱敏 |
+| 日志 | `log/slog` + journald | 携带 task_id、releaseId、appId，敏感信息脱敏 |
 | 发布协议 | 带 schema 版本的 JSON 清单 | 严格字段校验，兼容规则明确 |
 | 安全 | TLS、独立设备身份、签名发布清单 | 可信公钥预置，定义密钥轮换、过期和重放策略 |
 | 管理服务 | Go + PostgreSQL | 设备、任务、发布版本、审计 |
@@ -86,7 +86,7 @@ release/
 └── configs/              # 配套配置
 ```
 
-清单至少包含：schema_version、release_id、app_id、发布类型、适用 OS/架构、最低 Agent/Docker/Compose 条件、镜像 digest、文件哈希与大小、启动规格、配置生效策略、健康检查和观察时间、回滚策略、签名信息。
+清单至少包含：schemaVersion、releaseId、appId、发布类型、适用 OS/架构、最低 Agent/Docker/Compose 条件、镜像 digest、文件哈希与大小、启动规格、配置生效策略、健康检查和观察时间、回滚策略、签名信息。
 
 环境参数应显式声明；密钥采用独立受控引用，禁止直接写入普通发布日志或诊断输出。发布版本不可原地修改，业务回退通过新的授权任务引用旧版本完成。
 
@@ -112,7 +112,7 @@ release/
 
 ## Compose 专项约束
 
-1. 固定 app_id 与 project name 的映射，显式指定版本目录、Compose 文件和环境文件，隔离不同应用。
+1. 固定 appId 与 project name 的映射，显式指定版本目录、Compose 文件和环境文件，隔离不同应用。
 2. 在切换前解析并校验 Compose 配置，验证支持的字段、架构、挂载、端口和外部网络/卷。
 3. 首版镜像由 CI 构建，设备只拉取；拒绝未支持的 build、远程 include 等输入，禁止升级时临时下载未验证配置。
 4. 预拉取全部镜像后执行 `compose up -d`，常规升级不先执行 `down`，禁止 `down -v`。

@@ -27,7 +27,7 @@ area: ota
 
 | 应用标识 | 设备分组/架构/数量 | 部署类型（单容器/Compose） | Compose project name（单容器记不适用） | 容器名/服务集合 | 镜像及 digest | 是否接管 | 应用 owner | 盘点证据/日期 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 本机 backend 栈候选（未确定 OTA app_id） | WSL-DEV-01 连接的共享 Desktop Engine / amd64；4 个容器 | Compose | backend | backend、database、rabbitmq、emqx；均 exited | backend-backend；TimescaleDB、RabbitMQ、EMQX；固定引用见扫描证据 | 仅发现、未接管；是否纳管待用户决定 | Seeker32 | [只读扫描快照](../evidence/Local-Container-Inventory-2026-10-23.md)，2026-10-23 |
+| 本机 backend 栈候选（未确定 OTA appId） | WSL-DEV-01 连接的共享 Desktop Engine / amd64；4 个容器 | Compose | backend | backend、database、rabbitmq、emqx；均 exited | backend-backend；TimescaleDB、RabbitMQ、EMQX；固定引用见扫描证据 | 仅发现、未接管；是否纳管待用户决定 | Seeker32 | [只读扫描快照](../evidence/Local-Container-Inventory-2026-10-23.md)，2026-10-23 |
 
 上述 4 个容器属于同一 Compose project，作为 1 个应用栈候选记录，不等同于 4 个试点设备或 4 个独立接管应用。扫描范围覆盖当前连接 daemon 的全部容器，不代表未来所有设备的应用全集。
 

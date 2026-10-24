@@ -33,7 +33,7 @@ depends_on: [ota-m0-release-schema]
 ## 验收标准
 
 - [ ] 单容器样例包含 manifest、镜像 digest、启动参数、网络、挂载、健康检查和资源限制，并通过 schema 校验。
-- [ ] Compose 样例包含 2～3 个服务、配置目录挂载、持久化卷和健康检查；固定 app_id 与 project name 映射，所有镜像按 digest 固定，并通过校验。
+- [ ] Compose 样例包含 2～3 个服务、配置目录挂载、持久化卷和健康检查；固定 appId 与 project name 映射，所有镜像按 digest 固定，并通过校验。
 - [ ] 配置样例包含文件哈希/大小、目标路径、权限与属主、reload 或容器重建策略，并通过校验。
 - [ ] 明确 Compose 支持子集：允许的字段、禁止 `build`/远程 `include` 等输入、`version` 字段不作为 Compose v5 的标志；profiles 和多文件合并列为不支持或后续评估。
 - [ ] 定义资源归属规则（labels、project name、命名前缀），说明存量 Compose 应用的接管步骤、回滚边界和共享资源保护。

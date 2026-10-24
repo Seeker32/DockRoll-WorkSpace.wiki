@@ -58,8 +58,8 @@ area: ota
 | --- | --- | --- |
 | 发布清单必含字段（版本/标识/类型/兼容性/digest/哈希/启动/生效/健康/回滚/签名） | [发布清单规则](../technical/Release-Manifest-Schema-v1.md)、[JSON Schema](../../verification/release-schema-2026-10-24/manifest.schema.json) | 完成：字段、类型和条件必填均由 schema 表达；三类样例均通过 |
 | 必填/可选、枚举、默认值、未知字段与版本演进 | [字段表](../technical/Release-Manifest-Schema-v1.md#顶层字段)、[默认值与演进](../technical/Release-Manifest-Schema-v1.md#未知字段默认值与版本演进) | 完成：未知字段全局拒绝；major/minor 规则和旧设备拒绝更高 minor 的语义已冻结 |
-| 镜像 digest、文件哈希/大小、密钥引用与内联禁止 | [镜像/制品规则](../technical/Release-Manifest-Schema-v1.md#镜像制品与哈希规则)、[密钥规则](../technical/Release-Manifest-Schema-v1.md#密钥与内联禁止)、[非法样例](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 完成：tag 镜像、哈希/大小不符、内联密钥和未声明 `secret_ref` 均被拒绝 |
-| app_id/project name 映射、资源归属、存量接管、服务增删 | [资源归属](../technical/Release-Manifest-Schema-v1.md#资源归属与映射)、[接管与增删](../technical/Release-Manifest-Schema-v1.md#存量接管与服务增删) | 完成：固定映射、三个归属 label、`takeover.existing_services` 和目标服务集合已定义；Compose 样例演示接管与新增服务 |
+| 镜像 digest、文件哈希/大小、密钥引用与内联禁止 | [镜像/制品规则](../technical/Release-Manifest-Schema-v1.md#镜像制品与哈希规则)、[密钥规则](../technical/Release-Manifest-Schema-v1.md#密钥与内联禁止)、[非法样例](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 完成：tag 镜像、哈希/大小不符、内联密钥和未声明 `secretRef` 均被拒绝 |
+| appId/project name 映射、资源归属、存量接管、服务增删 | [资源归属](../technical/Release-Manifest-Schema-v1.md#资源归属与映射)、[接管与增删](../technical/Release-Manifest-Schema-v1.md#存量接管与服务增删) | 完成：固定映射、三个归属 label、`takeover.existingServices` 和目标服务集合已定义；Compose 样例演示接管与新增服务 |
 | JSON Schema + 机器校验命令 + 路径/原因错误 | [验证记录与输出](Release-Manifest-Schema-2026-10-24.md)、[完整输出](../../verification/release-schema-2026-10-24/output/validation-2026-10-24.txt) | 完成：schema 自检通过；3 个合法样例通过；27 个非法样例退出码 1，输出含 `$.` 路径和原因 |
 | 最低非法样例集（缺失必填/digest/哈希或大小/未知字段/内联密钥） | [非法样例表](Release-Manifest-Schema-2026-10-24.md#非法样例与拒绝输出) | 完成：最低 6 类全覆盖，另补充版本、映射、密钥引用、配置根/权限、重复服务 |
 | schema 与规则评审、记录和样例进入 M0 证据索引 | [评审记录](Release-Manifest-Schema-Review-2026-10-24.md)、本索引 | 完成：技术评审通过（有条件），遗留项有 owner 和门禁；M0 目标仍待 Story 4 与证据评审汇总 |
